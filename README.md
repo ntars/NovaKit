@@ -2,16 +2,16 @@
 
 # NovaKit
 
-**仓库描述**：`装完系统只装这一套：离线、免登录的桌面小工具集合，Rust + Tauri 2 构建 | One kit, day one: an offline, account-free desktop utility suite built with Rust and Tauri 2.`
+**仓库描述**：`NovaKit：新电脑装好后第一批小工具，一套即可覆盖——解压、看图转格式、截图标注、批量改名、查找重复文件、格式化 JSON、计算哈希、剪贴板记录、查看启动项，全部离线、免登录、不联网。 | NovaKit: the first batch of utilities for a new computer in one suite — unzip, image conversion, screenshot annotation, batch rename, duplicate finding, JSON, hashing, clipboard and startup items; all offline and account-free.`
 
-**话题标签**：`rust` `tauri` `desktop-app` `utilities` `offline` `privacy` `productivity` `toolkit` `macos` `cross-platform` `no-account` `local-first` `file-tools` `image-tools` `developer-tools` `clipboard` `screenshot` `zero-telemetry` `open-source` `apache-license`
+**话题标签**：`clipboard` `cross-platform` `desktop-app` `developer-tools` `file-manager` `file-tools` `hash` `image-tools` `json` `local-first` `macos` `no-account` `offline` `privacy` `rust` `screenshot` `tauri` `toolkit` `windows` `zero-telemetry`
 
 ![Status](https://img.shields.io/badge/status-骨架阶段-yellow?style=flat-square)
 ![Rust](https://img.shields.io/badge/rust-2024%20edition-b7410e?style=flat-square&logo=rust&logoColor=white)
 ![Tauri](https://img.shields.io/badge/tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-blue?style=flat-square)](./LICENSE)
 
-一台新电脑装完系统后最先该装的那套桌面工具：离线、免登录、不联网。
+新电脑装好后第一批小工具，一套即可覆盖——解压、看图转格式、截图标注、批量改名、查找重复文件、格式化 JSON、计算哈希、剪贴板记录、查看启动项，三十多个工具全部离线、免登录、不联网、不收集数据，无需再装十个带广告的付费软件。
 
 [快速开始](#快速开始) · [核心特性](#核心特性) · [目录结构](#目录结构) · [已知问题与限制](#已知问题与限制) · [后续路线图](#后续路线图) · [许可证](#许可证)
 
