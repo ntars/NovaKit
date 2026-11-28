@@ -71,7 +71,7 @@ The target 36 tools, organized in four tiers. The list below is a plan; **none o
 - **Value**: nobody should register an account just to unzip a file.
 - **Implementation**: no accounts, cloud sync, or telemetry; config goes to a local `settings.json`, data to a local `novakit.db`.
 - **Difference**: compared with cloud-backed suites, the network surface is zero.
-- **Evidence**: constraints in `NovaKit-开发手册.md` chapters 5 and 8; the scaffold `tauri.conf.json` grants no remote permissions.
+- **Evidence**: the scaffold `tauri.conf.json` grants no remote permissions.
 
 ### Four-tier tool model
 
@@ -201,14 +201,15 @@ Rate limits: none.
 
 ```text
 NovaKit/
-├── Cargo.toml           # Rust package definition
+├── Cargo.toml           # Rust workspace definition
 ├── package.json         # Frontend scripts and dependencies
-├── src/                 # Rust entry point
-├── src-tauri/           # Tauri config, capabilities, icons
-│   ├── tauri.conf.json  # Window, bundling, security config
-│   ├── capabilities/    # Permission declarations
-│   └── src/             # Desktop command layer
-└── NovaKit-开发手册.md   # Product, architecture, acceptance manual
+├── index.html           # Frontend entry
+├── vite.config.js       # Frontend build config
+├── src/                 # Frontend (JSX)
+├── crates/              # Tool implementations: file / image / text / media / clipboard / plugin
+├── src-tauri/           # Tauri config, permission declarations and desktop command layer
+├── xtask/               # Build helper tasks
+└── BASELINE.md          # Development environment and gate baseline
 ```
 
 ## Performance
@@ -249,7 +250,7 @@ Not supported: mobile, web, 32-bit systems.
 
 | Issue | Scope | Workaround | Tracker |
 | --- | --- | --- | --- |
-| Scaffold only, no usable tools | All features | Wait for the roadmap | [NovaKit-开发手册.md](NovaKit-开发手册.md) |
+| Scaffold only, no usable tools | All features | Wait for the roadmap | See the roadmap below |
 
 **Current limitations**: business code not started; frontend dependencies not wired; no installer.
 

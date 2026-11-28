@@ -71,7 +71,7 @@
 - **价值**：工具不应该为了用一个压缩包而要求注册账号。
 - **实现方式**：不引入账号、云同步与遥测；配置写入本地 `settings.json`，数据写入本地 `novakit.db`。
 - **差异化**：与带云服务的全家桶相比，本项目的网络请求面为零。
-- **证据**：设计约束见 `NovaKit-开发手册.md` 第 5、8 章；骨架期 `tauri.conf.json` 不配置远端权限。
+- **证据**：骨架期 `tauri.conf.json` 不配置远端权限。
 
 ### 四层工具模型
 
@@ -201,14 +201,15 @@ const pong = await invoke<string>('ping');
 
 ```text
 NovaKit/
-├── Cargo.toml           # Rust 包定义
+├── Cargo.toml           # Rust 工作区定义
 ├── package.json         # 前端脚本与依赖
-├── src/                 # Rust 入口
-├── src-tauri/           # Tauri 配置、能力声明与图标
-│   ├── tauri.conf.json  # 窗口、打包与安全配置
-│   ├── capabilities/    # 权限声明
-│   └── src/             # 桌面端命令层
-└── NovaKit-开发手册.md   # 产品、架构与验收手册
+├── index.html           # 前端入口
+├── vite.config.js       # 前端构建配置
+├── src/                 # 前端（JSX）
+├── crates/              # 工具实现：file / image / text / media / clipboard / plugin
+├── src-tauri/           # Tauri 配置、权限声明与桌面端命令层
+├── xtask/               # 构建辅助任务
+└── BASELINE.md          # 开发环境与门禁基线
 ```
 
 ## 性能表现
@@ -249,7 +250,7 @@ NovaKit/
 
 | 问题描述 | 影响范围 | 临时规避方案 | 跟踪链接 |
 | --- | --- | --- | --- |
-| 仅有脚手架，无可用工具 | 全部功能 | 等待路线图落地 | [NovaKit-开发手册.md](NovaKit-开发手册.md) |
+| 仅有脚手架，无可用工具 | 全部功能 | 等待路线图落地 | 见下方「路线图」 |
 
 **当前限制**：业务代码未开始；前端依赖尚未接入；无安装包。
 
