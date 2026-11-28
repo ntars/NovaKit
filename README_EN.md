@@ -2,16 +2,16 @@
 
 # NovaKit
 
-**Description**: `装完系统，只装这一套：离线、免登录的桌面小工具集合，Rust + Tauri 2 构建 | One kit, day one: an offline, account-free desktop utility suite built with Rust and Tauri 2.`
+**Description**: `NovaKit：新电脑装好后第一批小工具，一套即可覆盖——解压、看图转格式、截图标注、批量改名、查找重复文件、格式化 JSON、计算哈希、剪贴板记录、查看启动项，全部离线、免登录、不联网。 | NovaKit: the first batch of utilities for a new computer in one suite — unzip, image conversion, screenshot annotation, batch rename, duplicate finding, JSON, hashing, clipboard and startup items; all offline and account-free.`
 
-**Topics**: `rust` `tauri` `desktop-app` `utilities` `offline` `privacy` `productivity` `toolkit` `macos` `cross-platform` `no-account` `local-first` `file-tools` `image-tools` `developer-tools` `clipboard` `screenshot` `zero-telemetry` `open-source` `apache-license`
+**Topics**: `clipboard` `cross-platform` `desktop-app` `developer-tools` `file-manager` `file-tools` `hash` `image-tools` `json` `local-first` `macos` `no-account` `offline` `privacy` `rust` `screenshot` `tauri` `toolkit` `windows` `zero-telemetry`
 
 ![Status](https://img.shields.io/badge/status-scaffold-yellow?style=flat-square)
 ![Rust](https://img.shields.io/badge/rust-2024%20edition-b7410e?style=flat-square&logo=rust&logoColor=white)
 ![Tauri](https://img.shields.io/badge/tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-blue?style=flat-square)](./LICENSE)
 
-The desktop utility kit you install first on a brand-new machine: offline, account-free, no telemetry.
+The first batch of utilities after setting up a new computer, covered by a single suite: unzip, image viewing and format conversion, screenshot annotation, batch renaming, duplicate file finding, JSON formatting, hashing, clipboard history and startup item inspection — over thirty tools, all offline, account-free, network-free and without data collection, so there is no need to install ten ad-supported paid applications.
 
 [Quick Start](#quick-start) · [Features](#key-features) · [Layout](#project-layout) · [Known Issues](#known-issues-and-limitations) · [Roadmap](#roadmap) · [License](#license)
 
