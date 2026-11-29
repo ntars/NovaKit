@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://novakit.app/schemas/settings.schema.json",
+  "title": "NovaKit settings.json",
+  "description": "唯一配置源的形状（手册 5.1）。additionalProperties 恒为 true：未知字段必须保留。",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "theme",
+    "accent",
+    "locale",
+    "favorites",
+    "recentFiles",
+    "components",
+    "limits",
+    "privacy",
+    "localStats"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "只增；读旧版必须经 settings::migrate 迁移"
+    },
+    "theme": { "enum": ["system", "light", "dark"] },
+    "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "locale": { "type": "string", "minLength": 2 },
+    "lastTool": {
+      "type": ["string", "null"],
+      "description": "上次打开的工具 ID，必须命中 contracts/tools.json"
+    },
+    "favorites": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "recentFiles": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["path", "tool", "at"],
+        "properties": {
+          "path": { "type": "string" },
+          "tool": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "components": {
+      "type": "object",
+      "description": "外部组件路径与版本，键为组件名（ffmpeg/7z/...）",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "path": { "type": ["string", "null"] },
+          "version": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["maxOpenFileMB", "clipboardItems", "jobHistory"],
+      "properties": {
+        "maxOpenFileMB": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "clipboardItems": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "jobHistory": { "type": "integer", "minimum": 0, "maximum": 1000 }
+      },
+      "additionalProperties": true
+    },
+    "privacy": {
+      "type": "object",
+      "required": ["clipboardHistory", "fileIndexRoots"],
+      "properties": {
+        "clipboardHistory": { "type": "boolean" },
+        "fileIndexRoots": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "localStats": {
+      "type": "object",
+      "description": "零遥测：只落本地，永不上传（手册 5.5）",
+      "required": ["launches", "toolOpens"],
+      "properties": {
+        "launches": { "type": "integer", "minimum": 0 },
+        "toolOpens": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

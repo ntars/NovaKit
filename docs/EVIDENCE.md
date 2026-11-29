@@ -20,3 +20,8 @@
 | C0.5 | 2026-11-29T15:17Z | E1 | `cargo fmt --all --check` | 0 | 无差异（顺手清掉 C0.2–C0.4 遗留的 20 个文件空白差异） |
 | C0.5 | 2026-11-29T15:18Z | E1 | `cargo clippy -p novakit-xtask --all-targets -- -D warnings` | 0 | `Finished dev profile`，无告警 |
 | C0.5 | 2026-11-29T15:19Z | E1 | `cargo xtask ci` | 0 | `5/5` 门禁：Rust 编译 · core 测试 31 条 · Tauri debug build · check-ipc（contract=52 rust=0 registered=0 invokes=0）· dist 存在 |
+| C0.6 | 2026-11-29T16:05Z | E1 | `cargo test -p novakit-core --test settings_test` | 0 | `13 passed; 0 failed`（默认值 / 首次创建 / roundtrip / 无 tmp 残留 / 0600 权限 / 未知字段保留 / 损坏+空文件降级 / v0→v1 固定样例 / 迁移备份 / 未来版本拒绝且不改写 / store patch 跨重启） |
+| C0.6 | 2026-11-29T16:06Z | E1 | `cargo test -p novakit-core --test error_contract_test` | 0 | `3 passed`：25 条错误码的 name/message 与 `contracts/errors.json` 逐条一致、action ≤12 字、未知码降级为 UNKNOWN |
+| C0.6 | 2026-11-29T16:07Z | E1 | `cargo clippy -p novakit-core --all-targets -- -D warnings` | 0 | `Finished dev profile`（修掉 `assertions_on_constants` 与 `field_reassign_with_default` 两处） |
+| C0.6 | 2026-11-29T16:09Z | E1 | `cargo xtask ci` | 0 | `5/5` 门禁；core 测试 16+14+3+13 = 46 条全过；check-ipc 仍 `contract=52 rust=0 registered=0 invokes=0` |
+| C0.6 | 2026-11-29T16:10Z | E2（负向） | `settings_test::test_corrupt_json_is_repaired_with_backup` / `test_newer_version_is_rejected_without_touching_file` | 0 | 断言：坏 JSON → `Repaired` 且 `settings.json.bad-<ms>` 内容等于原文；`schemaVersion:99` → `NkError{code:4002,name:MIGRATION_FAILED}` 且原文件字节不变 |
