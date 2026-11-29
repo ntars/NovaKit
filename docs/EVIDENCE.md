@@ -25,3 +25,6 @@
 | C0.6 | 2026-11-29T16:07Z | E1 | `cargo clippy -p novakit-core --all-targets -- -D warnings` | 0 | `Finished dev profile`（修掉 `assertions_on_constants` 与 `field_reassign_with_default` 两处） |
 | C0.6 | 2026-11-29T16:09Z | E1 | `cargo xtask ci` | 0 | `5/5` 门禁；core 测试 16+14+3+13 = 46 条全过；check-ipc 仍 `contract=52 rust=0 registered=0 invokes=0` |
 | C0.6 | 2026-11-29T16:10Z | E2（负向） | `settings_test::test_corrupt_json_is_repaired_with_backup` / `test_newer_version_is_rejected_without_touching_file` | 0 | 断言：坏 JSON → `Repaired` 且 `settings.json.bad-<ms>` 内容等于原文；`schemaVersion:99` → `NkError{code:4002,name:MIGRATION_FAILED}` 且原文件字节不变 |
+| C0.7 | 2026-11-29T16:20Z | E1 | `cargo test -p novakit-core --test safe_path_test` | 0 | `15 passed; 0 failed`：相对路径落根内 / `../..` 逃逸 1002 / 绝对路径（/etc/hosts）1002 / `~` 展开出根 1002 / 兄弟目录 `a` vs `ab` 组件级判定 / 软链指向根外 1002 且 message 含「符号链接」/ 读缺失 1003 / 写允许新建但要父目录 / 形态空串·NUL·换行·1025 字节各 1001 / check_segment 拒绝 `/` `\` `..` `.` 与 >255 / SafeFs 读上限 1004 / 原子写无 `.tmp` 残留 / 临时目录唯一且前缀过校验 / 移入废纸篓后原路径消失 |
+| C0.7 | 2026-11-29T16:21Z | E1 | `cargo clippy -p novakit-core --all-targets -- -D warnings` | 0 | `Finished dev profile` |
+| C0.7 | 2026-11-29T16:23Z | E1 | `cargo xtask ci` | 0 | `5/5` 门禁；core 测试 16+14+3+15+13 = 61 条全过 |
