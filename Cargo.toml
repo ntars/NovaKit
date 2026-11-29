@@ -13,4 +13,6 @@ description = "NovaKit - 装完系统只装这一套"
 [workspace.dependencies]
 anyhow = "1.0"
 clap = { version = "4.0", features = ["derive"] }
-semver = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+regex = "1"

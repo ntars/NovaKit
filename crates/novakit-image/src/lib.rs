@@ -1,5 +1,5 @@
-pub mod resize;
 pub mod compress;
+pub mod resize;
 
 use std::io;
 

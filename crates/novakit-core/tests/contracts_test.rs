@@ -1,4 +1,6 @@
-use novakit_core::contracts::{load_tools, load_errors, load_exit_codes, load_ipc_commands, validate_all};
+use novakit_core::contracts::{
+    load_errors, load_exit_codes, load_ipc_commands, load_tools, validate_all,
+};
 
 #[test]
 fn test_load_tools() {
@@ -81,20 +83,32 @@ fn test_tiers_valid() {
 
 #[test]
 fn test_tool_count() {
-    assert!(novakit_core::contracts::tool_count() > 0, "工具数量应大于 0");
+    assert!(
+        novakit_core::contracts::tool_count() > 0,
+        "工具数量应大于 0"
+    );
 }
 
 #[test]
 fn test_error_count() {
-    assert!(novakit_core::contracts::error_count() > 0, "错误码数量应大于 0");
+    assert!(
+        novakit_core::contracts::error_count() > 0,
+        "错误码数量应大于 0"
+    );
 }
 
 #[test]
 fn test_exit_code_count() {
-    assert!(novakit_core::contracts::exit_code_count() > 0, "退出码数量应大于 0");
+    assert!(
+        novakit_core::contracts::exit_code_count() > 0,
+        "退出码数量应大于 0"
+    );
 }
 
 #[test]
 fn test_ipc_command_count() {
-    assert!(novakit_core::contracts::ipc_command_count() > 0, "IPC 命令数量应大于 0");
+    assert!(
+        novakit_core::contracts::ipc_command_count() > 0,
+        "IPC 命令数量应大于 0"
+    );
 }

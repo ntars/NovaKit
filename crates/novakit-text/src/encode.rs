@@ -1,8 +1,7 @@
 use crate::{Result, TextError};
 
 pub fn encode_to_utf8(input: &[u8]) -> Result<String> {
-    String::from_utf8(input.to_vec())
-        .map_err(|_| TextError::InvalidEncoding("UTF-8".to_string()))
+    String::from_utf8(input.to_vec()).map_err(|_| TextError::InvalidEncoding("UTF-8".to_string()))
 }
 
 pub fn encode_to_gbk(input: &str) -> Result<Vec<u8>> {
@@ -10,8 +9,7 @@ pub fn encode_to_gbk(input: &str) -> Result<Vec<u8>> {
 }
 
 pub fn decode_from_gbk(bytes: &[u8]) -> Result<String> {
-    String::from_utf8(bytes.to_vec())
-        .map_err(|_| TextError::InvalidEncoding("GBK".to_string()))
+    String::from_utf8(bytes.to_vec()).map_err(|_| TextError::InvalidEncoding("GBK".to_string()))
 }
 
 #[cfg(test)]

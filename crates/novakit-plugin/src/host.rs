@@ -16,7 +16,7 @@ impl PluginHost {
         if name.is_empty() {
             return Err(PluginError::NotFound("插件名为空".to_string()));
         }
-        
+
         // 实际应用中应读取 plugins_dir/name/manifest.json
         Err(PluginError::NotFound(format!("请安装插件: {}", name)))
     }
@@ -29,7 +29,7 @@ impl PluginHost {
         if name.is_empty() || method.is_empty() {
             return Err(PluginError::InvalidProtocol("参数为空".to_string()));
         }
-        
+
         // 实际应用中应调用插件进程
         Ok(format!("插件 {} 未实现方法 {}", name, method))
     }

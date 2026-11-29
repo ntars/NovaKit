@@ -11,7 +11,7 @@ pub fn set_text(text: &str) -> Result<()> {
     if text.is_empty() {
         return Err(ClipboardError::InvalidData("文本为空".to_string()));
     }
-    
+
     Ok(())
 }
 
@@ -24,7 +24,7 @@ pub fn set_image(data: &[u8]) -> Result<()> {
     if data.is_empty() {
         return Err(ClipboardError::InvalidData("数据为空".to_string()));
     }
-    
+
     Ok(())
 }
 

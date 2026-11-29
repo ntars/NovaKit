@@ -1,14 +1,13 @@
 use crate::{FileError, Result};
 
 pub fn search_file(path: &str, pattern: &str) -> Result<Vec<String>> {
-    let entries = std::fs::read_dir(path)
-        .map_err(|_| FileError::NotFound(path.to_string()))?;
-    
+    let entries = std::fs::read_dir(path).map_err(|_| FileError::NotFound(path.to_string()))?;
+
     let mut matches = Vec::new();
     for entry in entries {
         let entry = entry?;
         let path = entry.path();
-        
+
         if path.is_file() {
             if let Ok(content) = std::fs::read_to_string(&path) {
                 if content.contains(pattern) {
@@ -20,19 +19,18 @@ pub fn search_file(path: &str, pattern: &str) -> Result<Vec<String>> {
             matches.extend(sub_matches);
         }
     }
-    
+
     Ok(matches)
 }
 
 pub fn search_by_extension(path: &str, ext: &str) -> Result<Vec<String>> {
-    let entries = std::fs::read_dir(path)
-        .map_err(|_| FileError::NotFound(path.to_string()))?;
-    
+    let entries = std::fs::read_dir(path).map_err(|_| FileError::NotFound(path.to_string()))?;
+
     let mut files = Vec::new();
     for entry in entries {
         let entry = entry?;
         let path = entry.path();
-        
+
         if path.is_file() {
             if let Some(ext_str) = path.extension() {
                 if ext_str == ext {
@@ -44,7 +42,7 @@ pub fn search_by_extension(path: &str, ext: &str) -> Result<Vec<String>> {
             files.extend(sub_files);
         }
     }
-    
+
     Ok(files)
 }
 

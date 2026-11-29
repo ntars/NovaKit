@@ -5,13 +5,13 @@ pub fn encode_request(method: &str, params: Option<&str>) -> Result<String> {
     if method.is_empty() {
         return Err(PluginError::InvalidProtocol("方法名为空".to_string()));
     }
-    
+
     let params_str = params.map(|s| s.to_string());
     let request = PluginRequest {
         method: method.to_string(),
         params: params_str,
     };
-    
+
     Ok(serde_json::to_string(&request)?)
 }
 
@@ -19,7 +19,7 @@ pub fn decode_request(data: &str) -> Result<PluginRequest> {
     if data.is_empty() {
         return Err(PluginError::InvalidProtocol("数据为空".to_string()));
     }
-    
+
     Ok(serde_json::from_str(data)?)
 }
 
@@ -29,7 +29,7 @@ pub fn encode_response(success: bool, data: Option<&str>) -> Result<String> {
         data: data.map(|s| s.to_string()),
         error: None,
     };
-    
+
     Ok(serde_json::to_string(&response)?)
 }
 
@@ -37,7 +37,7 @@ pub fn decode_response(data: &str) -> Result<PluginResponse> {
     if data.is_empty() {
         return Err(PluginError::InvalidProtocol("数据为空".to_string()));
     }
-    
+
     Ok(serde_json::from_str(data)?)
 }
 
@@ -49,7 +49,7 @@ mod tests {
     fn test_encode_decode_request() {
         let encoded = encode_request("test.method", Some(r#"{"key":"value"}"#)).unwrap();
         let decoded = decode_request(&encoded).unwrap();
-        
+
         assert_eq!(decoded.method, "test.method");
     }
 
@@ -57,7 +57,7 @@ mod tests {
     fn test_encode_decode_response() {
         let encoded = encode_response(true, None).unwrap();
         let decoded = decode_response(&encoded).unwrap();
-        
+
         assert!(decoded.success);
     }
 }

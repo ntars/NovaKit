@@ -1,8 +1,14 @@
 {
   "phase": "M0",
-  "card": "C0.2",
+  "card": "C0.5",
   "status": "DONE",
   "gate": "green",
-  "updatedAt": "2026-11-29T21:05:00Z",
-  "lock": { "owner": "qwen3.6-35b-a3b", "pid": 0, "expiresAt": "2026-11-29T22:05:00Z" }
+  "evidence": "docs/EVIDENCE.md",
+  "nextCard": "C0.6",
+  "openItems": [
+    "52 条契约命令尚未在 generate_handler! 注册（C0.10 之后应为 0；发布用 check-ipc --strict-registration 判红）",
+    "check-ui / check-size / check-licenses / check-refs / check-skips / check-docs 六条门禁未实现，归 C0.9"
+  ],
+  "updatedAt": "2026-11-29T15:20:00Z",
+  "lock": { "owner": "group/ntars", "pid": 0, "expiresAt": "2026-11-29T16:20:00Z" }
 }

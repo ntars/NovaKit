@@ -5,11 +5,11 @@ pub fn transcode(input: &str, output: &str, format: &str) -> Result<()> {
     if input.is_empty() || output.is_empty() {
         return Err(MediaError::InvalidFormat("路径为空".to_string()));
     }
-    
+
     if format.is_empty() {
         return Err(MediaError::InvalidFormat("格式为空".to_string()));
     }
-    
+
     // 实际应用中应调用 ffmpeg
     Ok(())
 }
@@ -18,7 +18,7 @@ pub fn convert_to_audio(input: &str, output: &str) -> Result<()> {
     if input.is_empty() || output.is_empty() {
         return Err(MediaError::InvalidFormat("路径为空".to_string()));
     }
-    
+
     // 实际应用中应调用 ffmpeg
     Ok(())
 }
