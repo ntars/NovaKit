@@ -1,7 +1,10 @@
+// SPDX-License-Identifier: MIT
+
 use crate::{PluginError, PluginManifest, Result};
 
 /// 插件宿主
 pub struct PluginHost {
+    #[allow(dead_code)] // C6.1 插件宿主启用后才读
     plugins_dir: String,
 }
 

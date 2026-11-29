@@ -1,8 +1,8 @@
+// SPDX-License-Identifier: MIT
+
 pub mod component;
 pub mod player;
 pub mod transcode;
-
-use std::io;
 
 #[derive(Debug)]
 pub enum MediaError {

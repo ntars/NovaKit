@@ -1,18 +1,21 @@
 {
   "phase": "M0",
-  "card": "C0.8",
+  "card": "C0.10",
   "status": "DONE",
   "gate": "green",
   "evidence": "docs/EVIDENCE.md",
-  "nextCard": "C0.9",
+  "nextCard": "C0.11",
   "openItems": [
     "52 条契约命令尚未在 generate_handler! 注册（C0.10 之后应为 0；发布用 check-ipc --strict-registration 判红）",
-    "check-ui / check-size / check-licenses / check-refs / check-skips / check-docs 六条门禁未实现，归 C0.9",
     "IO 写失败统一借 4001 DISK_FULL（errors.json 无通用 STORAGE 码），是否需要 4004 待 C1.x 定",
     "SafeFs 第 7 步只查父目录可写位；磁盘余量与单文件 maxOpenFileMB 预算留给真实写入失败（4001）与 C2.x",
-    "Runner 的 SIGTERM 用 /bin/kill 直接 exec（避开 unsafe）；接 JobQueue 后若需并发取消再评估 tokio-util"
+    "Runner 的 SIGTERM 用 /bin/kill 直接 exec（避开 unsafe）；接 JobQueue 后若需并发取消再评估 tokio-util",
+    "check-docs 的 9 个数字（61/52/9/2/4/12/14/8/12）是登记值，仓库未入库手册副本，改手册时要同步 docs/DOC-COUNTS.json",
+    "deny.toml 的 allow 列表有 3 项未匹配（BSD-2-Clause/BSL-1.0/CDLA-Permissive-2.0），属白名单冗余，非错误",
+    "bundle.targets 暂只留 app；dmg 打包与签名归发布卡（P0.x），C0.10 只要求 .app",
+    "C0.11 是人工卡（auto=否）：docs/BASELINE.md 需人工复核 + SIGNED-BY 签字后才能继续 M1"
   ],
-  "updatedAt": "2026-11-29T16:38:00Z",
+  "updatedAt": "2026-11-29T17:30:00Z",
   "lock": {
     "owner": "group/ntars",
     "pid": 0,

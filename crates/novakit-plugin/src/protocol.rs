@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 use crate::{PluginError, PluginRequest, PluginResponse, Result};
 
 /// 插件协议处理

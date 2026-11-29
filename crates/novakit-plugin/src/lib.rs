@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 pub mod host;
 pub mod protocol;
 

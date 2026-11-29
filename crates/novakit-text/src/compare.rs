@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 use crate::{Result, TextError};
 use std::fs;
 
@@ -31,7 +33,7 @@ fn compute_diff(content1: &str, content2: &str) -> String {
         }
     }
 
-    if diff.contains("不同") == false {
+    if !diff.contains("不同") {
         diff.push_str("无差异");
     }
 

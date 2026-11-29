@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 use crate::{ImageError, Result};
 
 /// 简单的图像压缩

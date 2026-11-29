@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: MIT
+
 pub mod list;
 pub mod safe_path;
 pub mod search;
 
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 #[derive(Debug)]
 pub enum FileError {

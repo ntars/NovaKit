@@ -149,14 +149,7 @@ impl Runner for StdRunner {
         on_line: &mut dyn FnMut(&str),
     ) -> Result<ProcOutput, NkError> {
         let mut child = spawn(bin, args)?;
-        let stdout = child
-            .stdout
-            .take()
-            .ok_or_else(|| NkError::new(1006).with_message("无法取得 stdout 管道".to_string()))?;
-        let stderr = child
-            .stderr
-            .take()
-            .ok_or_else(|| NkError::new(1006).with_message("无法取得 stderr 管道".to_string()))?;
+        let (stdout, stderr) = take_pipes(&mut child)?;
 
         let limit = self.max_bytes;
         let (tx, rx) = mpsc::channel::<String>();
@@ -164,29 +157,14 @@ impl Runner for StdRunner {
             std::thread::spawn(move || stream_lines(BufReader::new(stdout), limit, tx));
         let err_handle = std::thread::spawn(move || read_capped(stderr, limit));
 
-        let mut cancelled = false;
-        loop {
-            if cancel.is_cancelled() {
-                terminate(&mut child, self.grace)?;
-                cancelled = true;
-                break;
-            }
-            match rx.recv_timeout(self.poll_interval) {
-                Ok(line) => {
-                    on_line(&line);
-                    continue;
-                }
-                Err(mpsc::RecvTimeoutError::Timeout) => {}
-                Err(mpsc::RecvTimeoutError::Disconnected) => break,
-            }
-            match child.try_wait() {
-                Ok(Some(_)) => break,
-                Ok(None) => {}
-                Err(err) => {
-                    return Err(NkError::new(1006).with_message(format!("等待进程失败：{err}")));
-                }
-            }
-        }
+        let cancelled = pump(
+            &mut child,
+            &rx,
+            &cancel,
+            on_line,
+            self.poll_interval,
+            self.grace,
+        )?;
 
         // 子进程已退出时，管道里可能还有没取完的行。
         while let Ok(line) = rx.try_recv() {
@@ -210,6 +188,52 @@ impl Runner for StdRunner {
             truncated: out_cut || err_cut,
         })
     }
+}
+
+/// 逐行泵：取到一行就回调，空闲时检查取消与退出。返回「是否被取消」。
+fn pump(
+    child: &mut Child,
+    rx: &mpsc::Receiver<String>,
+    cancel: &CancellationToken,
+    on_line: &mut dyn FnMut(&str),
+    poll: Duration,
+    grace: Duration,
+) -> Result<bool, NkError> {
+    loop {
+        if cancel.is_cancelled() {
+            terminate(child, grace)?;
+            return Ok(true);
+        }
+        match rx.recv_timeout(poll) {
+            Ok(line) => {
+                on_line(&line);
+                continue;
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => return Ok(false),
+        }
+        match child.try_wait() {
+            Ok(Some(_)) => return Ok(false),
+            Ok(None) => {}
+            Err(err) => {
+                return Err(NkError::new(1006).with_message(format!("等待进程失败：{err}")));
+            }
+        }
+    }
+}
+
+fn take_pipes(
+    child: &mut Child,
+) -> Result<(std::process::ChildStdout, std::process::ChildStderr), NkError> {
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| NkError::new(1006).with_message("无法取得 stdout 管道".to_string()))?;
+    let stderr = child
+        .stderr
+        .take()
+        .ok_or_else(|| NkError::new(1006).with_message("无法取得 stderr 管道".to_string()))?;
+    Ok((stdout, stderr))
 }
 
 fn spawn(bin: &Path, args: &[String]) -> Result<Child, NkError> {

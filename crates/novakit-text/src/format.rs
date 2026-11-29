@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 use crate::{Result, TextError};
 
 pub fn format_json(input: &str) -> Result<String> {

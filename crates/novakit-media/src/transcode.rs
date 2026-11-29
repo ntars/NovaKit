@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 use crate::{MediaError, Result};
 
 /// 媒体转码（实际应使用 ffmpeg）

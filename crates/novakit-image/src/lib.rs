@@ -1,7 +1,7 @@
+// SPDX-License-Identifier: MIT
+
 pub mod compress;
 pub mod resize;
-
-use std::io;
 
 #[derive(Debug)]
 pub enum ImageError {

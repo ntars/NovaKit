@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 pub mod compare;
 pub mod encode;
 pub mod format;

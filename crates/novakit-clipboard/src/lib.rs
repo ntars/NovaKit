@@ -1,6 +1,6 @@
-pub mod clipboard;
+// SPDX-License-Identifier: MIT
 
-use std::io;
+pub mod clipboard;
 
 #[derive(Debug)]
 pub enum ClipboardError {

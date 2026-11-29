@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 use crate::{Result, TextError};
 
 pub fn encode_to_utf8(input: &[u8]) -> Result<String> {

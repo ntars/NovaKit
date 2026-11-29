@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 use crate::{MediaError, Result};
 
 /// 媒体播放器（实际应使用 tauri-plugin-media）

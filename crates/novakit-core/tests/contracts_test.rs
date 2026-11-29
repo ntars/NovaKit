@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 use novakit_core::contracts::{
     load_errors, load_exit_codes, load_ipc_commands, load_tools, validate_all,
 };
