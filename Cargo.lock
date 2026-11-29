@@ -2144,6 +2144,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "novakit-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "novakit-file"
 version = "0.1.0"
 dependencies = [

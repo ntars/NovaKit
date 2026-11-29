@@ -1,5 +1,5 @@
 [workspace]
-members = ["xtask", "src-tauri", "crates/novakit-text", "crates/novakit-file", "crates/novakit-image", "crates/novakit-clipboard", "crates/novakit-media", "crates/novakit-plugin"]
+members = ["xtask", "src-tauri", "crates/novakit-text", "crates/novakit-file", "crates/novakit-image", "crates/novakit-clipboard", "crates/novakit-media", "crates/novakit-plugin", "crates/novakit-core"]
 resolver = "2"
 
 [workspace.package]

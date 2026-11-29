@@ -1,0 +1,10 @@
+[package]
+name = "novakit-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+anyhow.workspace = true
