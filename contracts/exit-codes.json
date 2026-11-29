@@ -1,0 +1,6 @@
+[
+  { "code": 0, "name": "SUCCESS", "message": "成功" },
+  { "code": 1, "name": "FAILURE", "message": "失败" },
+  { "code": 2, "name": "ENVIRONMENT_NOT_READY", "message": "环境未就绪" },
+  { "code": 3, "name": "COMPONENT_MISSING", "message": "组件缺失" }
+]
