@@ -1,5 +1,5 @@
 //! 契约四件套加载与校验模块。
-//! 
+//!
 //! 使用 `include_str!` 将四份 JSON 嵌入二进制，启动时解析并校验：
 //! - tools.json: 工具 ID 唯一、tier ∈ {T0, T1, T2}
 //! - errors.json: 错误码唯一、code ∈ [1001, 6001]
@@ -169,7 +169,9 @@ pub fn validate_all() -> ValidationReport {
     }
 
     // Tier 有效性 (T0, T1, T2)
-    let all_tiers_valid = tools.iter().all(|t| t.tier == "T0" || t.tier == "T1" || t.tier == "T2");
+    let all_tiers_valid = tools
+        .iter()
+        .all(|t| t.tier == "T0" || t.tier == "T1" || t.tier == "T2");
 
     ValidationReport {
         tools_count: tools.len(),
@@ -326,7 +328,10 @@ mod tests {
     fn test_include_str_non_empty() {
         assert!(!TOOLS_JSON.is_empty(), "tools.json 不应为空字符串");
         assert!(!ERRORS_JSON.is_empty(), "errors.json 不应为空字符串");
-        assert!(!EXIT_CODES_JSON.is_empty(), "exit-codes.json 不应为空字符串");
+        assert!(
+            !EXIT_CODES_JSON.is_empty(),
+            "exit-codes.json 不应为空字符串"
+        );
         assert!(!IPC_JSON.is_empty(), "ipc.json 不应为空字符串");
     }
 

@@ -1,6 +1,6 @@
-pub mod format;
-pub mod encode;
 pub mod compare;
+pub mod encode;
+pub mod format;
 
 #[derive(Debug)]
 pub enum TextError {

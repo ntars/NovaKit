@@ -1,6 +1,6 @@
+pub mod component;
 pub mod player;
 pub mod transcode;
-pub mod component;
 
 use std::io;
 

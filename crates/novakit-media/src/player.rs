@@ -5,7 +5,7 @@ pub fn play_file(path: &str) -> Result<()> {
     if path.is_empty() {
         return Err(MediaError::InvalidFormat("路径为空".to_string()));
     }
-    
+
     // 实际应用中应使用系统播放器
     Ok(())
 }
@@ -14,7 +14,7 @@ pub fn play_stream(url: &str) -> Result<()> {
     if url.is_empty() {
         return Err(MediaError::InvalidFormat("URL为空".to_string()));
     }
-    
+
     // 实际应用中应使用系统播放器
     Ok(())
 }

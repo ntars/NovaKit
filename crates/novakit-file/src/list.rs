@@ -1,9 +1,8 @@
 use crate::{FileError, Result};
 
 pub fn list_directory(path: &str) -> Result<Vec<String>> {
-    let entries = std::fs::read_dir(path)
-        .map_err(|_| FileError::NotFound(path.to_string()))?;
-    
+    let entries = std::fs::read_dir(path).map_err(|_| FileError::NotFound(path.to_string()))?;
+
     let mut files = Vec::new();
     for entry in entries {
         let entry = entry?;
@@ -11,7 +10,7 @@ pub fn list_directory(path: &str) -> Result<Vec<String>> {
             files.push(entry.file_name().to_string_lossy().into_owned());
         }
     }
-    
+
     Ok(files)
 }
 
@@ -19,15 +18,14 @@ pub fn list_files_recursive(path: &str, max_depth: usize) -> Result<Vec<String>>
     if max_depth == 0 {
         return Ok(Vec::new());
     }
-    
-    let entries = std::fs::read_dir(path)
-        .map_err(|_| FileError::NotFound(path.to_string()))?;
-    
+
+    let entries = std::fs::read_dir(path).map_err(|_| FileError::NotFound(path.to_string()))?;
+
     let mut files = Vec::new();
     for entry in entries {
         let entry = entry?;
         let path = entry.path();
-        
+
         if path.is_file() {
             files.push(path.to_string_lossy().into_owned());
         } else if path.is_dir() {
@@ -35,7 +33,7 @@ pub fn list_files_recursive(path: &str, max_depth: usize) -> Result<Vec<String>>
             files.extend(sub_files);
         }
     }
-    
+
     Ok(files)
 }
 

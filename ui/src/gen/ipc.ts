@@ -1,0 +1,237 @@
+// SPDX-License-Identifier: MIT
+// 此文件由 `cargo xtask gen-ts` 从 contracts/ipc.json 生成——不要手改。
+// 改契约后重新生成；`cargo xtask check-ipc` 会抓生成物漂移。
+
+/** 参数类型标记，取值与 contracts/ipc.json 的 params 一一对应 */
+export type IpcParamType = "string" | "number" | "boolean" | "object" | "array";
+
+/** 全部 IPC 命令名（唯一入口：#[tauri::command]） */
+export type IpcCommandName =
+  | "cmd_tool_run"
+  | "cmd_job_start"
+  | "cmd_job_cancel"
+  | "cmd_ping"
+  | "cmd_settings_get"
+  | "cmd_settings_set"
+  | "cmd_about"
+  | "cmd_components_list"
+  | "cmd_diag_export"
+  | "cmd_sysinfo"
+  | "cmd_process_list"
+  | "cmd_process_kill"
+  | "cmd_clipboard_history"
+  | "cmd_clipboard_set"
+  | "cmd_clipboard_clear"
+  | "cmd_notes_list"
+  | "cmd_notes_create"
+  | "cmd_notes_delete"
+  | "cmd_notes_export"
+  | "cmd_file_rename"
+  | "cmd_file_dupes"
+  | "cmd_file_hash"
+  | "cmd_file_split"
+  | "cmd_file_merge"
+  | "cmd_file_disk"
+  | "cmd_file_diff"
+  | "cmd_file_search"
+  | "cmd_file_fixname"
+  | "cmd_file_archive"
+  | "cmd_file_preview"
+  | "cmd_image_view"
+  | "cmd_image_convert"
+  | "cmd_image_compress"
+  | "cmd_image_batch"
+  | "sys_picker"
+  | "sys_capture"
+  | "text_editor"
+  | "text_markdown"
+  | "text_textkit"
+  | "pdf_view"
+  | "text_json"
+  | "text_codec"
+  | "media_player"
+  | "media_transcode"
+  | "media_info"
+  | "text_regex"
+  | "text_timestamp"
+  | "text_qr"
+  | "text_color"
+  | "dev_http"
+  | "dev_calc"
+  | "dev_password"
+;
+
+/** 每条命令的参数表；无参数命令为 Record<string, never> */
+export interface IpcParamsMap {
+  "cmd_tool_run": { "input": "object"; "toolId": "string" };
+  "cmd_job_start": { "spec": "object"; "toolId": "string" };
+  "cmd_job_cancel": { "jobId": "string" };
+  "cmd_ping": Record<string, never>;
+  "cmd_settings_get": Record<string, never>;
+  "cmd_settings_set": { "settings": "object" };
+  "cmd_about": Record<string, never>;
+  "cmd_components_list": Record<string, never>;
+  "cmd_diag_export": Record<string, never>;
+  "cmd_sysinfo": Record<string, never>;
+  "cmd_process_list": Record<string, never>;
+  "cmd_process_kill": { "pid": "number" };
+  "cmd_clipboard_history": Record<string, never>;
+  "cmd_clipboard_set": { "text": "string" };
+  "cmd_clipboard_clear": Record<string, never>;
+  "cmd_notes_list": Record<string, never>;
+  "cmd_notes_create": { "body": "string"; "title": "string" };
+  "cmd_notes_delete": { "id": "string" };
+  "cmd_notes_export": Record<string, never>;
+  "cmd_file_rename": { "files": "array"; "rules": "object" };
+  "cmd_file_dupes": { "root": "string" };
+  "cmd_file_hash": { "path": "string" };
+  "cmd_file_split": { "path": "string"; "size": "number" };
+  "cmd_file_merge": { "files": "array" };
+  "cmd_file_disk": { "root": "string" };
+  "cmd_file_diff": { "file1": "string"; "file2": "string" };
+  "cmd_file_search": { "query": "string"; "root": "string" };
+  "cmd_file_fixname": { "root": "string" };
+  "cmd_file_archive": { "action": "string"; "files": "array" };
+  "cmd_file_preview": { "archivePath": "string" };
+  "cmd_image_view": { "path": "string" };
+  "cmd_image_convert": { "files": "array"; "format": "string" };
+  "cmd_image_compress": { "path": "string" };
+  "cmd_image_batch": { "files": "array"; "ops": "object" };
+  "sys_picker": Record<string, never>;
+  "sys_capture": Record<string, never>;
+  "text_editor": { "path": "string" };
+  "text_markdown": { "path": "string" };
+  "text_textkit": { "input": "string" };
+  "pdf_view": { "path": "string" };
+  "text_json": { "input": "string" };
+  "text_codec": { "input": "string" };
+  "media_player": { "path": "string" };
+  "media_transcode": { "path": "string" };
+  "media_info": { "path": "string" };
+  "text_regex": { "input": "string" };
+  "text_timestamp": { "timestamp": "number" };
+  "text_qr": { "input": "string" };
+  "text_color": { "input": "string" };
+  "dev_http": { "method": "string"; "url": "string" };
+  "dev_calc": { "expression": "string" };
+  "dev_password": Record<string, never>;
+}
+
+/** 每条命令的返回类型名（结构体在 Rust 侧定义，TS 具体化见 C1.5 的 app/ipc.ts） */
+export interface IpcReturnsMap {
+  "cmd_tool_run": "ToolResult";
+  "cmd_job_start": "JobResult";
+  "cmd_job_cancel": "CancelResult";
+  "cmd_ping": "PingResult";
+  "cmd_settings_get": "SettingsResult";
+  "cmd_settings_set": "SettingsResult";
+  "cmd_about": "AboutResult";
+  "cmd_components_list": "ComponentsResult";
+  "cmd_diag_export": "DiagResult";
+  "cmd_sysinfo": "SysInfoResult";
+  "cmd_process_list": "ProcessResult";
+  "cmd_process_kill": "KillResult";
+  "cmd_clipboard_history": "ClipboardResult";
+  "cmd_clipboard_set": "ClipboardResult";
+  "cmd_clipboard_clear": "ClipboardResult";
+  "cmd_notes_list": "NotesResult";
+  "cmd_notes_create": "NotesResult";
+  "cmd_notes_delete": "NotesResult";
+  "cmd_notes_export": "NotesResult";
+  "cmd_file_rename": "RenameResult";
+  "cmd_file_dupes": "DupesResult";
+  "cmd_file_hash": "HashResult";
+  "cmd_file_split": "SplitResult";
+  "cmd_file_merge": "MergeResult";
+  "cmd_file_disk": "DiskResult";
+  "cmd_file_diff": "DiffResult";
+  "cmd_file_search": "SearchResult";
+  "cmd_file_fixname": "FixNameResult";
+  "cmd_file_archive": "ArchiveResult";
+  "cmd_file_preview": "PreviewResult";
+  "cmd_image_view": "ImageViewResult";
+  "cmd_image_convert": "ConvertResult";
+  "cmd_image_compress": "CompressResult";
+  "cmd_image_batch": "BatchResult";
+  "sys_picker": "PickerResult";
+  "sys_capture": "CaptureResult";
+  "text_editor": "EditorResult";
+  "text_markdown": "MarkdownResult";
+  "text_textkit": "TextKitResult";
+  "pdf_view": "PdfResult";
+  "text_json": "JsonResult";
+  "text_codec": "CodecResult";
+  "media_player": "PlayerResult";
+  "media_transcode": "TranscodeResult";
+  "media_info": "MediaInfoResult";
+  "text_regex": "RegexResult";
+  "text_timestamp": "TimestampResult";
+  "text_qr": "QrResult";
+  "text_color": "ColorResult";
+  "dev_http": "HttpResult";
+  "dev_calc": "CalcResult";
+  "dev_password": "PasswordResult";
+}
+
+export interface IpcCommandSpec {
+  readonly name: IpcCommandName;
+  readonly params: Readonly<Record<string, IpcParamType>>;
+  readonly returns: string;
+}
+
+export const IPC_COMMANDS: readonly IpcCommandSpec[] = [
+  { name: "cmd_tool_run", params: { "input": "object", "toolId": "string" }, returns: "ToolResult" },
+  { name: "cmd_job_start", params: { "spec": "object", "toolId": "string" }, returns: "JobResult" },
+  { name: "cmd_job_cancel", params: { "jobId": "string" }, returns: "CancelResult" },
+  { name: "cmd_ping", params: {}, returns: "PingResult" },
+  { name: "cmd_settings_get", params: {}, returns: "SettingsResult" },
+  { name: "cmd_settings_set", params: { "settings": "object" }, returns: "SettingsResult" },
+  { name: "cmd_about", params: {}, returns: "AboutResult" },
+  { name: "cmd_components_list", params: {}, returns: "ComponentsResult" },
+  { name: "cmd_diag_export", params: {}, returns: "DiagResult" },
+  { name: "cmd_sysinfo", params: {}, returns: "SysInfoResult" },
+  { name: "cmd_process_list", params: {}, returns: "ProcessResult" },
+  { name: "cmd_process_kill", params: { "pid": "number" }, returns: "KillResult" },
+  { name: "cmd_clipboard_history", params: {}, returns: "ClipboardResult" },
+  { name: "cmd_clipboard_set", params: { "text": "string" }, returns: "ClipboardResult" },
+  { name: "cmd_clipboard_clear", params: {}, returns: "ClipboardResult" },
+  { name: "cmd_notes_list", params: {}, returns: "NotesResult" },
+  { name: "cmd_notes_create", params: { "body": "string", "title": "string" }, returns: "NotesResult" },
+  { name: "cmd_notes_delete", params: { "id": "string" }, returns: "NotesResult" },
+  { name: "cmd_notes_export", params: {}, returns: "NotesResult" },
+  { name: "cmd_file_rename", params: { "files": "array", "rules": "object" }, returns: "RenameResult" },
+  { name: "cmd_file_dupes", params: { "root": "string" }, returns: "DupesResult" },
+  { name: "cmd_file_hash", params: { "path": "string" }, returns: "HashResult" },
+  { name: "cmd_file_split", params: { "path": "string", "size": "number" }, returns: "SplitResult" },
+  { name: "cmd_file_merge", params: { "files": "array" }, returns: "MergeResult" },
+  { name: "cmd_file_disk", params: { "root": "string" }, returns: "DiskResult" },
+  { name: "cmd_file_diff", params: { "file1": "string", "file2": "string" }, returns: "DiffResult" },
+  { name: "cmd_file_search", params: { "query": "string", "root": "string" }, returns: "SearchResult" },
+  { name: "cmd_file_fixname", params: { "root": "string" }, returns: "FixNameResult" },
+  { name: "cmd_file_archive", params: { "action": "string", "files": "array" }, returns: "ArchiveResult" },
+  { name: "cmd_file_preview", params: { "archivePath": "string" }, returns: "PreviewResult" },
+  { name: "cmd_image_view", params: { "path": "string" }, returns: "ImageViewResult" },
+  { name: "cmd_image_convert", params: { "files": "array", "format": "string" }, returns: "ConvertResult" },
+  { name: "cmd_image_compress", params: { "path": "string" }, returns: "CompressResult" },
+  { name: "cmd_image_batch", params: { "files": "array", "ops": "object" }, returns: "BatchResult" },
+  { name: "sys_picker", params: {}, returns: "PickerResult" },
+  { name: "sys_capture", params: {}, returns: "CaptureResult" },
+  { name: "text_editor", params: { "path": "string" }, returns: "EditorResult" },
+  { name: "text_markdown", params: { "path": "string" }, returns: "MarkdownResult" },
+  { name: "text_textkit", params: { "input": "string" }, returns: "TextKitResult" },
+  { name: "pdf_view", params: { "path": "string" }, returns: "PdfResult" },
+  { name: "text_json", params: { "input": "string" }, returns: "JsonResult" },
+  { name: "text_codec", params: { "input": "string" }, returns: "CodecResult" },
+  { name: "media_player", params: { "path": "string" }, returns: "PlayerResult" },
+  { name: "media_transcode", params: { "path": "string" }, returns: "TranscodeResult" },
+  { name: "media_info", params: { "path": "string" }, returns: "MediaInfoResult" },
+  { name: "text_regex", params: { "input": "string" }, returns: "RegexResult" },
+  { name: "text_timestamp", params: { "timestamp": "number" }, returns: "TimestampResult" },
+  { name: "text_qr", params: { "input": "string" }, returns: "QrResult" },
+  { name: "text_color", params: { "input": "string" }, returns: "ColorResult" },
+  { name: "dev_http", params: { "method": "string", "url": "string" }, returns: "HttpResult" },
+  { name: "dev_calc", params: { "expression": "string" }, returns: "CalcResult" },
+  { name: "dev_password", params: {}, returns: "PasswordResult" },
+];
+
+export const IPC_COMMAND_COUNT = 52;

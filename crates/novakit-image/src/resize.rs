@@ -6,11 +6,11 @@ pub fn resize_image(input: &[u8], width: u32, height: u32) -> Result<Vec<u8>> {
     if input.is_empty() {
         return Err(ImageError::FileNotFound("空文件".to_string()));
     }
-    
+
     if width == 0 || height == 0 {
         return Err(ImageError::InvalidFormat("无效尺寸".to_string()));
     }
-    
+
     // 实际应用中应使用 image crate 进行真实缩放
     Ok(input.to_vec())
 }
@@ -19,11 +19,11 @@ pub fn resize_to_max(input: &[u8], max_size: u32) -> Result<Vec<u8>> {
     if input.is_empty() {
         return Err(ImageError::FileNotFound("空文件".to_string()));
     }
-    
+
     if max_size == 0 {
         return Err(ImageError::InvalidFormat("最大尺寸不能为0".to_string()));
     }
-    
+
     Ok(input.to_vec())
 }
 

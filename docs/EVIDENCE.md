@@ -1,0 +1,22 @@
+# NovaKit 证据台账
+
+> 口径见手册 9.4。**E1** = 命令 + 退出码 + 关键输出行；**E2** = 计数 / JSON 报告 / 产物清单；
+> **E3** = 真机手记（权限弹窗、观感、首次安装）。「我试了」不算证据，E3 不能替代 E1。
+> 一行一卡，按时间追加；负向证据（门禁真的会红）与正向同等重要。
+
+| 卡 | 时间 | 级别 | 命令 | 退出码 | 关键输出 |
+|---|---|---|---|---|---|
+| C0.1 | 2026-11-29T13:05Z | E1 | `cargo tauri --version` · `pkg-config --version` · `node -v` | 0 | tauri-cli 2.12.6 · pkg-config 3.0.11 · node v26.13.1 |
+| C0.2 | 2026-11-29T13:12Z | E2 | `ls contracts/` + 各 `Cargo.toml` 的 `version.workspace` | 0 | tools.json 36 条 · errors.json 25 条 · exit-codes.json 4 条 · ipc.json 52 条；6 个 crate + workspace 版本统一（提交 4b96a78） |
+| C0.3 | 2026-11-29T13:40Z | E1 | `cargo test -p novakit-core --test contracts_test` | 0 | `14 passed; 0 failed`；契约经 `include_str!` 嵌入并校验唯一性（提交 facf7ca） |
+| C0.4 | 2026-11-29T14:01Z | E1 | `cargo xtask ci` | 0 | `4/4` 门禁：Rust 编译 · core 测试 · Tauri debug build · dist 存在（提交 c52948d） |
+| C0.5 | 2026-11-29T15:10Z | E1 | `cargo xtask gen-ts` | 0 | `生成 ui/src/gen/ipc.ts（52 条命令）` |
+| C0.5 | 2026-11-29T15:11Z | E1 | `npm --prefix ui run build` | 0 | `tsc --noEmit` 通过；`vite v7.3.8` · 28 modules · `../dist/assets/index-DN7rUYNA.js 223.01 kB │ gzip: 69.62 kB` |
+| C0.5 | 2026-11-29T15:12Z | E1 | `cargo xtask check-ipc` | 0 | 生成物一致（52 条）· Rust 命令 0 · 已注册 0 · 未注册 52（WARN，C0.10 前属预期）· 前端 invoke 0 |
+| C0.5 | 2026-11-29T15:13Z | E1（负向） | 手改 `ui/src/gen/ipc.ts` 追加 2 行后 `cargo xtask check-ipc` | 1 | `FAIL: ui/src/gen/ipc.ts 与契约不一致（生成物漂移）` + `行数不同：期望 237 行，实际 239 行` |
+| C0.5 | 2026-11-29T15:14Z | E1（负向） | `src-tauri/src/bogus_probe.rs` 放一个契约外 `#[tauri::command] fn cmd_bogus_probe` 后 `cargo xtask check-ipc` | 1 | `FAIL: 以下 #[tauri::command] 不在 contracts/ipc.json 中：cmd_bogus_probe` |
+| C0.5 | 2026-11-29T15:15Z | E1（负向） | `ui/src/main.tsx` 追加 `invoke("cmd_ghost_probe")` 后 `cargo xtask check-ipc` | 1 | `FAIL: 前端调用了契约外的命令：cmd_ghost_probe` |
+| C0.5 | 2026-11-29T15:16Z | E1 | 上述三处探针全部还原后 `cargo xtask check-ipc` | 0 | `check-ipc 通过：契约 52 · Rust 命令 0 · 已注册 0 · 未注册 52 · 前端 invoke 0` |
+| C0.5 | 2026-11-29T15:17Z | E1 | `cargo fmt --all --check` | 0 | 无差异（顺手清掉 C0.2–C0.4 遗留的 20 个文件空白差异） |
+| C0.5 | 2026-11-29T15:18Z | E1 | `cargo clippy -p novakit-xtask --all-targets -- -D warnings` | 0 | `Finished dev profile`，无告警 |
+| C0.5 | 2026-11-29T15:19Z | E1 | `cargo xtask ci` | 0 | `5/5` 门禁：Rust 编译 · core 测试 31 条 · Tauri debug build · check-ipc（contract=52 rust=0 registered=0 invokes=0）· dist 存在 |

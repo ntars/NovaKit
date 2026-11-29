@@ -69,7 +69,7 @@ mod tests {
             description: "test plugin".to_string(),
             author: "test".to_string(),
         };
-        
+
         let json = serde_json::to_string(&manifest).unwrap();
         assert!(json.contains("\"name\":\"test\""));
     }

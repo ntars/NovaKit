@@ -4,19 +4,18 @@ pub fn format_json(input: &str) -> Result<String> {
     if input.trim().is_empty() {
         return Err(TextError::EmptyInput);
     }
-    
-    let value: serde_json::Value = serde_json::from_str(input)
-        .map_err(|e| TextError::InvalidEncoding(e.to_string()))?;
-    
-    serde_json::to_string_pretty(&value)
-        .map_err(|e| TextError::InvalidEncoding(e.to_string()))
+
+    let value: serde_json::Value =
+        serde_json::from_str(input).map_err(|e| TextError::InvalidEncoding(e.to_string()))?;
+
+    serde_json::to_string_pretty(&value).map_err(|e| TextError::InvalidEncoding(e.to_string()))
 }
 
 pub fn format_xml(input: &str) -> Result<String> {
     if input.trim().is_empty() {
         return Err(TextError::EmptyInput);
     }
-    
+
     let formatted = input.replace("><", ">\n<");
     Ok(formatted)
 }
