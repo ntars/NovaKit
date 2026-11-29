@@ -11,13 +11,42 @@
 ![Tauri](https://img.shields.io/badge/tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-blue?style=flat-square)](./LICENSE)
 
-The first batch of utilities after setting up a new computer, covered by a single suite: unzip, image viewing and format conversion, screenshot annotation, batch renaming, duplicate file finding, JSON formatting, hashing, clipboard history and startup item inspection — over thirty tools, all offline, account-free, network-free and without data collection, so there is no need to install ten ad-supported paid applications.
+A suite of offline, account-free, network-free desktop utilities: unzip, image viewing and conversion, screenshot annotation, batch renaming, duplicate finding, JSON formatting, hashing, clipboard history and startup item inspection — over thirty tools in one install.
 
-[Quick Start](#quick-start) · [Features](#key-features) · [Layout](#project-layout) · [Known Issues](#known-issues-and-limitations) · [Roadmap](#roadmap) · [License](#license)
+**One-sentence positioning**: a local desktop utility suite written in Rust + Tauri 2, gathering the scattered command-line tools and small apps needed in a new computer's first week into one window.
+
+**What it is not**: not a cloud service (no account, no sync, no telemetry); not an everything-toolbox (it does only what is listed above); not a cross-platform file manager replacement (it does batch operations, not day-to-day browsing).
+
+| Item | Value |
+|---|---|
+| Version | `0.0.1`, scaffold stage |
+| Maintenance | Active, single maintainer |
+| Default branch | `main` |
+| Licence | Apache-2.0 (code) + MIT (docs and contracts) |
+
+[Quick Start](#8-quick-start) · [Core Features](#4-core-characteristics) · [Layout](#11-project-layout) · [Known Issues](#15-known-issues-and-limitations) · [Roadmap](#17-roadmap) · [Licence](#19-copyright-and-licence)
 
 ---
 
-## Introduction
+## 1. Name and Positioning
+
+NovaKit is the folder you open first on a new machine: unzip, view and convert images, annotate screenshots, batch rename, find duplicates, format JSON, compute hashes, scroll clipboard history, inspect startup items. Every one of these has an existing tool, but they are spread across a dozen apps, half of which carry ads, demand a login, or quietly phone home.
+
+The judgement behind this project: these tasks share the traits "one-off, low-frequency, batch", which makes them a good fit for one offline application rather than nine separate things each with its own popup.
+
+| Positioning dimension | Description |
+|---|---|
+| Category | Desktop utility suite, not a single tool |
+| Technical form | Rust backend + Tauri 2 shell + React frontend; ships as a native desktop app |
+| Data boundary | Entirely local. No network requests, no accounts, no telemetry, no crash reporting |
+| Coverage | Thirty-odd small tools grouped as file / image / text / system |
+| Target platforms | macOS and Windows (Linux unverified) |
+
+**Explicitly out of scope**: cloud sync, accounts, a plugin marketplace, AI features, a batch scripting engine, being a file-manager replacement. Reasoning in [§15.2](#152-unimplemented-features).
+
+---
+
+## 2. Introduction
 
 On a new computer you end up installing ten separate apps — each with ads, an account, or cloud sync — just to unzip a file, view an image, take a screenshot, edit a config, or prune startup items. NovaKit targets exactly that: **one offline kit that covers the high-frequency tasks of a machine's first week**, with no accounts, no cloud sync, and no telemetry.
 
@@ -55,7 +84,7 @@ On a new computer you end up installing ten separate apps — each with ads, an 
 | Depends on external components | Archive and transcoding tools need 7z / ffmpeg | Detected at launch with install guidance |
 | Not cross-platform yet | macOS first | Windows / Linux to follow |
 
-## Key Features
+## 3. Core Features
 
 The target 36 tools, organized in four tiers. The list below is a plan; **none of it is implemented at scaffold stage**:
 
@@ -64,7 +93,7 @@ The target 36 tools, organized in four tiers. The list below is a plan; **none o
 - **Text and developer**: plain-text editor, Markdown preview, text toolbox, JSON formatter, encoding conversion, regex tester, timestamp converter, QR code, color converter, simple API client, calculator.
 - **System**: clipboard history, notes/todos, system info and startup items, process manager, media playback and transcoding.
 
-## Core Features
+## 4. Core Characteristics
 
 ### Offline and account-free
 
@@ -87,7 +116,7 @@ The target 36 tools, organized in four tiers. The list below is a plan; **none o
 - **Difference**: licenses are layered by directory — code Apache-2.0, docs and contracts MIT.
 - **Evidence**: `LICENSE` and `THIRD-PARTY.md`; `check-licenses` will scan in later milestones.
 
-## Design Details and Trade-offs
+## 5. Design Details and Engineering Trade-offs
 
 ### Why start from "week one"
 
@@ -107,7 +136,7 @@ The target 36 tools, organized in four tiers. The list below is a plan; **none o
 - **Approach**: manifest declares permissions, everything denied by default, explicit grant at install time.
 - **Reason**: the trust boundary belongs to the user.
 
-## Tech Stack and Dependencies
+## 6. Technology Stack and Dependencies
 
 | Category | Technology | Version | Purpose |
 | --- | --- | --- | --- |
@@ -119,7 +148,7 @@ The target 36 tools, organized in four tiers. The list below is a plan; **none o
 
 Dependency details and licenses: see [NOTICE](./NOTICE).
 
-## Installation
+## 7. Installation and Deployment
 
 Requirements: Rust (edition 2024 toolchain), Node.js 18+, and Tauri 2 system dependencies (Xcode Command Line Tools on macOS).
 
@@ -143,7 +172,7 @@ Hello, world!
 
 No installer yet; this is a scaffold. Upgrade: `git pull`. Uninstall: delete the directory.
 
-## Quick Start
+## 8. Quick Start
 
 Minimal runnable example (current scaffold):
 
@@ -165,7 +194,7 @@ npm install
 npm run tauri dev
 ```
 
-## Configuration
+## 9. Configuration
 
 The planned configuration source is a local `settings.json`; there are no keys at scaffold stage.
 
@@ -177,7 +206,7 @@ The planned configuration source is a local `settings.json`; there are no keys a
 
 Precedence: `settings.json` over built-in defaults. Hot reload: some UI keys apply immediately; the rest need a restart.
 
-## API and Modules
+## 10. API and Module Reference
 
 At scaffold stage only a placeholder Tauri command exists; there is no stable API.
 
@@ -197,7 +226,7 @@ const pong = await invoke<string>('ping');
 
 Rate limits: none.
 
-## Project Layout
+## 11. Project Layout
 
 ```text
 NovaKit/
@@ -212,7 +241,7 @@ NovaKit/
 └── BASELINE.md          # Development environment and gate baseline
 ```
 
-## Performance
+## 12. Performance
 
 No measurements at scaffold stage. Design goals (not measured):
 
@@ -221,7 +250,7 @@ No measurements at scaffold stage. Design goals (not measured):
 | Cold start | Under 3 s | Tools load on demand, not all upfront |
 | Installer size | Under 100 MB per platform | External components (7z/ffmpeg) shipped on demand |
 
-## Security and Privacy
+## 13. Security and Privacy
 
 Data collection: none; config and local data stay on the machine.
 
@@ -233,7 +262,7 @@ Known risk: loading third-party plugins carries their own risk; install only fro
 
 Reporting: <ntars@qq.com>.
 
-## Compatibility
+## 14. Compatibility
 
 | Dimension | Supported | Verified |
 | --- | --- | --- |
@@ -244,7 +273,7 @@ Reporting: <ntars@qq.com>.
 
 Not supported: mobile, web, 32-bit systems.
 
-## Known Issues and Limitations
+## 15. Known Issues and Limitations
 
 **Known issues**
 
@@ -262,11 +291,11 @@ Not supported: mobile, web, 32-bit systems.
 | Process plugin protocol | Waiting for core stability | Defined only in 0.1, not open |
 | Auto-update | Not in a release flow yet | Scheduled |
 
-## Changelog
+## 16. Changelog
 
 Versioning follows Semantic Versioning and Keep a Changelog. `0.1.0` is the scaffold version; there is no `CHANGELOG.md` yet.
 
-## Roadmap
+## 17. Roadmap
 
 > The following are plans, not delivery commitments; the actual scope follows release records.
 
@@ -277,7 +306,7 @@ Versioning follows Semantic Versioning and Keep a Changelog. `0.1.0` is the scaf
 | External component detection and calls | Planned | 0.1.0 |
 | Process plugin protocol | After core stabilizes | TBD |
 
-## Contributing
+## 18. Contributing
 
 - Setup: install the Rust 2024 toolchain, Node.js 18+, and Tauri 2 dependencies.
 - Branching: feature branches off `main`.
@@ -285,8 +314,31 @@ Versioning follows Semantic Versioning and Keep a Changelog. `0.1.0` is the scaf
 - PRs: one change per PR, `cargo build` and `cargo test` green.
 - Conduct: no GPL/AGPL/SSPL dependencies; new source files must carry an SPDX identifier.
 
-## License
+## 19. Copyright and Licence
 
 Copyright © 2026 Ntarstudio. Licensed under Apache-2.0 / MIT.
 
 The whole repository is MIT: code, docs, contracts and the plugin protocol alike. See [LICENSE](./LICENSE); third-party components are listed in [THIRD-PARTY.md](./THIRD-PARTY.md).
+
+---
+
+## 20. NOTICE Compliance
+
+### 20.1 Third-party components
+
+| Component | Licence | Notes |
+|---|---|---|
+| Tauri 2 | MIT / Apache-2.0 | Desktop shell and IPC |
+| Rust standard library and Cargo toolchain | MIT / Apache-2.0 | Compiler and build |
+| React | MIT | Frontend |
+| External executables such as 7-Zip and ffmpeg | Their own licences | **Not distributed by this project**; installed by the user |
+
+### 20.2 Redistribution requirements
+
+Redistributing binaries or source requires keeping `LICENSE` and `THIRD-PARTY.md`, and retaining third-party licence texts in the distribution. New dependencies must be reflected in `THIRD-PARTY.md`.
+
+### 20.3 Trademarks
+
+The "NovaKit" name and icon are not licensed with the code (Apache-2.0 §6).
+
+The full statement is in [NOTICE](./NOTICE). **This chapter does not replace the NOTICE file.**
