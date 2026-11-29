@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "novakit",
-  "version": "0.1.0",
   "identifier": "app.novakit.desktop",
   "build": {
     "frontendDist": "../dist"
@@ -17,7 +16,7 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; img-src 'self' asset: data:"
     }
   },
   "bundle": {

@@ -2,6 +2,14 @@
 members = ["xtask", "src-tauri", "crates/novakit-text", "crates/novakit-file", "crates/novakit-image", "crates/novakit-clipboard", "crates/novakit-media", "crates/novakit-plugin"]
 resolver = "2"
 
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+authors = ["星玖工作室 Ntarstudio"]
+description = "NovaKit - 装完系统只装这一套"
+
 [workspace.dependencies]
 anyhow = "1.0"
 clap = { version = "4.0", features = ["derive"] }
