@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 use crate::{MediaError, Result};
 
 /// 组件检测（ffmpeg/7z等外部工具）

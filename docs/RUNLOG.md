@@ -6,3 +6,5 @@
 2026-11-29T16:09Z C0.6 PASS settings-storage gate=green commit=<pending>
 2026-11-29T16:23Z C0.7 PASS safe-path-gate gate=green commit=<pending>
 2026-11-29T16:38Z C0.8 PASS runner gate=green commit=<pending>
+2026-11-29T17:09Z C0.9 PASS seven-gates gate=green commit=<pending>
+2026-11-29T17:30Z C0.10 PASS minimal-shell gate=green commit=<pending>

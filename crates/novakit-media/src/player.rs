@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 use crate::{MediaError, Result};
 
 /// 媒体播放器（实际应使用 tauri-plugin-media）

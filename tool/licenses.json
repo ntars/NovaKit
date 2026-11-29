@@ -1,0 +1,25 @@
+{
+  "note": "check-refs 与 check-licenses 的许可白名单。denied 段只针对‘仅 GPL 系’的源码；含 LGPL 的双许可（如 LGPL/GPL）允许，但必须 copied=false。",
+  "allowed": [
+    "Apache-2.0",
+    "MIT",
+    "MIT/Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "CC0-1.0",
+    "Unlicense",
+    "Zlib",
+    "BSL-1.0",
+    "0BSD",
+    "CC-BY-4.0",
+    "LGPL",
+    "LGPL-2.1",
+    "LGPL-3.0",
+    "LGPL/GPL",
+    "N/A"
+  ],
+  "denied_standalone": ["GPL-2.0", "GPL-3.0", "AGPL-3.0", "SSPL-1.0"],
+  "denied_note": "allowed 里含 LGPL 的组合（LGPL、LGPL/GPL）表示可择 LGPL 使用；纯 GPL/AGPL/SSPL 只能在 docs-only + copied=false 下出现在 refs 里。"
+}

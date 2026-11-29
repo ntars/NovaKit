@@ -1,8 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+
 pub mod component;
 pub mod player;
 pub mod transcode;
-
-use std::io;
 
 #[derive(Debug)]
 pub enum MediaError {

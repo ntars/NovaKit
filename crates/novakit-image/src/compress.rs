@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 use crate::{ImageError, Result};
 
 /// 简单的图像压缩

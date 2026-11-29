@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 use crate::{FileError, Result};
 
 pub fn search_file(path: &str, pattern: &str) -> Result<Vec<String>> {
@@ -9,10 +11,10 @@ pub fn search_file(path: &str, pattern: &str) -> Result<Vec<String>> {
         let path = entry.path();
 
         if path.is_file() {
-            if let Ok(content) = std::fs::read_to_string(&path) {
-                if content.contains(pattern) {
-                    matches.push(path.to_string_lossy().into_owned());
-                }
+            if let Ok(content) = std::fs::read_to_string(&path)
+                && content.contains(pattern)
+            {
+                matches.push(path.to_string_lossy().into_owned());
             }
         } else if path.is_dir() {
             let sub_matches = search_file(&path.to_string_lossy(), pattern)?;
@@ -32,10 +34,10 @@ pub fn search_by_extension(path: &str, ext: &str) -> Result<Vec<String>> {
         let path = entry.path();
 
         if path.is_file() {
-            if let Some(ext_str) = path.extension() {
-                if ext_str == ext {
-                    files.push(path.to_string_lossy().into_owned());
-                }
+            if let Some(ext_str) = path.extension()
+                && ext_str == ext
+            {
+                files.push(path.to_string_lossy().into_owned());
             }
         } else if path.is_dir() {
             let sub_files = search_by_extension(&path.to_string_lossy(), ext)?;

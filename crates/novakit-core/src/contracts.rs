@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! 契约四件套加载与校验模块。
 //!
 //! 使用 `include_str!` 将四份 JSON 嵌入二进制，启动时解析并校验：
@@ -115,75 +117,77 @@ pub fn load_ipc_commands() -> Result<Vec<IpcCommand>, serde_json::Error> {
     serde_json::from_str(IPC_JSON)
 }
 
+/// 四份契约一次加载完，任何一份解析失败都带上是哪一份。
+struct Loaded {
+    tools: Vec<Tool>,
+    errors: Vec<ErrorEntry>,
+    exit_codes: Vec<ExitCodeEntry>,
+    ipc_commands: Vec<IpcCommand>,
+}
+
+fn load_all() -> Result<Loaded, String> {
+    Ok(Loaded {
+        tools: load_tools().map_err(|_| "tools.json 解析失败".to_string())?,
+        errors: load_errors().map_err(|_| "errors.json 解析失败".to_string())?,
+        exit_codes: load_exit_codes().map_err(|_| "exit-codes.json 解析失败".to_string())?,
+        ipc_commands: load_ipc_commands().map_err(|_| "ipc.json 解析失败".to_string())?,
+    })
+}
+
 pub fn validate_all() -> ValidationReport {
-    let tools = match load_tools() {
-        Ok(t) => t,
-        Err(_) => return ValidationReport::invalid("tools.json 解析失败".to_string()),
+    let loaded = match load_all() {
+        Ok(loaded) => loaded,
+        Err(reason) => return ValidationReport::invalid(reason),
     };
-
-    let errors = match load_errors() {
-        Ok(e) => e,
-        Err(_) => return ValidationReport::invalid("errors.json 解析失败".to_string()),
-    };
-
-    let exit_codes = match load_exit_codes() {
-        Ok(e) => e,
-        Err(_) => return ValidationReport::invalid("exit-codes.json 解析失败".to_string()),
-    };
-
-    let ipc_commands = match load_ipc_commands() {
-        Ok(i) => i,
-        Err(_) => return ValidationReport::invalid("ipc.json 解析失败".to_string()),
-    };
-
-    // 工具 ID 唯一性
-    let mut tool_ids = HashSet::new();
-    for t in &tools {
-        if !tool_ids.insert(&t.id) {
-            return ValidationReport::invalid(format!("tools.json 重复 ID: {}", t.id));
-        }
+    if let Err(reason) = check_uniqueness(&loaded) {
+        return ValidationReport::invalid(reason);
     }
-
-    // 错误码唯一性
-    let mut error_codes = HashSet::new();
-    for e in &errors {
-        if !error_codes.insert(e.code) {
-            return ValidationReport::invalid(format!("errors.json 重复 code: {}", e.code));
-        }
-    }
-
-    // 退出码唯一性
-    let mut exit_codes_set = HashSet::new();
-    for e in &exit_codes {
-        if !exit_codes_set.insert(e.code) {
-            return ValidationReport::invalid(format!("exit-codes.json 重复 code: {}", e.code));
-        }
-    }
-
-    // IPC 命令名唯一性
-    let mut ipc_names = HashSet::new();
-    for i in &ipc_commands {
-        if !ipc_names.insert(&i.name) {
-            return ValidationReport::invalid(format!("ipc.json 重复 name: {}", i.name));
-        }
-    }
-
-    // Tier 有效性 (T0, T1, T2)
-    let all_tiers_valid = tools
-        .iter()
-        .all(|t| t.tier == "T0" || t.tier == "T1" || t.tier == "T2");
 
     ValidationReport {
-        tools_count: tools.len(),
-        errors_count: errors.len(),
-        exit_codes_count: exit_codes.len(),
-        ipc_commands_count: ipc_commands.len(),
+        tools_count: loaded.tools.len(),
+        errors_count: loaded.errors.len(),
+        exit_codes_count: loaded.exit_codes.len(),
+        ipc_commands_count: loaded.ipc_commands.len(),
         tool_ids_unique: true,
         error_codes_unique: true,
         exit_codes_unique: true,
         ipc_names_unique: true,
-        all_tiers_valid,
+        all_tiers_valid: loaded
+            .tools
+            .iter()
+            .all(|t| t.tier == "T0" || t.tier == "T1" || t.tier == "T2"),
     }
+}
+
+fn check_uniqueness(loaded: &Loaded) -> Result<(), String> {
+    let mut tool_ids = HashSet::new();
+    for tool in &loaded.tools {
+        if !tool_ids.insert(&tool.id) {
+            return Err(format!("tools.json 重复 ID: {}", tool.id));
+        }
+    }
+
+    let mut error_codes = HashSet::new();
+    for error in &loaded.errors {
+        if !error_codes.insert(error.code) {
+            return Err(format!("errors.json 重复 code: {}", error.code));
+        }
+    }
+
+    let mut exit_codes = HashSet::new();
+    for entry in &loaded.exit_codes {
+        if !exit_codes.insert(entry.code) {
+            return Err(format!("exit-codes.json 重复 code: {}", entry.code));
+        }
+    }
+
+    let mut ipc_names = HashSet::new();
+    for command in &loaded.ipc_commands {
+        if !ipc_names.insert(&command.name) {
+            return Err(format!("ipc.json 重复 name: {}", command.name));
+        }
+    }
+    Ok(())
 }
 
 impl ValidationReport {

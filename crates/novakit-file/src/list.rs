@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 use crate::{FileError, Result};
 
 pub fn list_directory(path: &str) -> Result<Vec<String>> {

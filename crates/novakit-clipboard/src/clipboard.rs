@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 use crate::{ClipboardError, Result};
 
 /// 简单的剪贴板操作（实际应使用 tauri-plugin-clipboard）

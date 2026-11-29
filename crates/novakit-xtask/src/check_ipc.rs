@@ -27,11 +27,22 @@ pub struct Report {
 pub fn run(root: &Path, strict_registration: bool) -> Result<Report> {
     let entries = gen_ts::load(root)?;
     let contract: BTreeSet<String> = entries.iter().map(|e| e.name.clone()).collect();
-    let mut report = Report {
-        contract_commands: contract.len(),
-        ..Report::default()
-    };
 
+    step_generated(root, &contract)?;
+    let rust_commands = step_rust(root, &contract)?;
+    let registered = step_registered(root, &contract, strict_registration)?;
+    let ui_invokes = step_invokes(root, &contract)?;
+
+    Ok(Report {
+        contract_commands: contract.len(),
+        rust_commands,
+        registered: registered.len(),
+        ui_invokes,
+        unregistered: contract.difference(&registered).count(),
+    })
+}
+
+fn step_generated(root: &Path, contract: &BTreeSet<String>) -> Result<()> {
     println!("[check-ipc 1/4] 生成物 ↔ 契约");
     gen_ts::check(root)?;
     println!(
@@ -40,11 +51,13 @@ pub fn run(root: &Path, strict_registration: bool) -> Result<Report> {
         gen_ts::CONTRACT_PATH,
         contract.len()
     );
+    Ok(())
+}
 
+fn step_rust(root: &Path, contract: &BTreeSet<String>) -> Result<usize> {
     println!("[check-ipc 2/4] Rust #[tauri::command] → 契约");
     let rust = rust_command_names(root)?;
-    report.rust_commands = rust.len();
-    let missing: Vec<&String> = rust.difference(&contract).collect();
+    let missing: Vec<&String> = rust.difference(contract).collect();
     if !missing.is_empty() {
         bail!(
             "以下 #[tauri::command] 不在 {} 中：{}",
@@ -53,22 +66,28 @@ pub fn run(root: &Path, strict_registration: bool) -> Result<Report> {
         );
     }
     println!("PASS: {} 个 Rust 命令都在契约内", rust.len());
+    Ok(rust.len())
+}
 
+fn step_registered(
+    root: &Path,
+    contract: &BTreeSet<String>,
+    strict: bool,
+) -> Result<BTreeSet<String>> {
     println!("[check-ipc 3/4] 契约 → generate_handler! 注册");
     let registered = registered_commands(root)?;
-    report.registered = registered.len();
-    let unknown: Vec<&String> = registered.difference(&contract).collect();
+    let unknown: Vec<&String> = registered.difference(contract).collect();
     if !unknown.is_empty() {
         bail!(
             "generate_handler! 注册了契约外的命令：{}",
             render_list(&unknown)
         );
     }
+
     let unregistered: Vec<&String> = contract.difference(&registered).collect();
-    report.unregistered = unregistered.len();
     if unregistered.is_empty() {
         println!("PASS: 契约 {} 条命令全部已注册", contract.len());
-    } else if strict_registration {
+    } else if strict {
         bail!(
             "{} 条契约命令尚未在 generate_handler! 注册（--strict）：{}",
             unregistered.len(),
@@ -80,17 +99,18 @@ pub fn run(root: &Path, strict_registration: bool) -> Result<Report> {
             unregistered.len()
         );
     }
+    Ok(registered)
+}
 
+fn step_invokes(root: &Path, contract: &BTreeSet<String>) -> Result<usize> {
     println!("[check-ipc 4/4] 前端 invoke → 契约");
     let invokes = ui_invoke_names(root)?;
-    report.ui_invokes = invokes.len();
-    let bad: Vec<&String> = invokes.difference(&contract).collect();
+    let bad: Vec<&String> = invokes.difference(contract).collect();
     if !bad.is_empty() {
         bail!("前端调用了契约外的命令：{}", render_list(&bad));
     }
     println!("PASS: {} 个 invoke 目标都在契约内", invokes.len());
-
-    Ok(report)
+    Ok(invokes.len())
 }
 
 fn render_list(items: &[&String]) -> String {

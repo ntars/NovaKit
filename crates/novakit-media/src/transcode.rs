@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 use crate::{MediaError, Result};
 
 /// 媒体转码（实际应使用 ffmpeg）

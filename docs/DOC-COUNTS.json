@@ -1,0 +1,19 @@
+{
+  "note": "手册 9.5 的 13 个数字。仓库未入库手册副本：带 derived 标记的 4 项由 check-docs 机器求证，其余 9 项是登记值，改手册正文时必须同步改这里。",
+  "counts": {
+    "tools": 36,
+    "cards": 61,
+    "autoCards": 52,
+    "manualCards": 9,
+    "errors": 25,
+    "exitCodes": 4,
+    "externalComponents": 2,
+    "tables": 4,
+    "gates": 12,
+    "deliveryChecks": 14,
+    "lifecycleStages": 8,
+    "threatCases": 12,
+    "licenseFiles": 4
+  },
+  "derived": ["tools", "errors", "exitCodes", "licenseFiles"]
+}
