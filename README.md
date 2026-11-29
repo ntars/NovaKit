@@ -342,3 +342,16 @@ Copyright © 2026 星玖工作室 Ntarstudio. Licensed under Apache-2.0 / MIT.
 「NovaKit」名称与图标不随代码授权（Apache-2.0 §6）。
 
 完整声明见 [NOTICE](./NOTICE)。**本章不替代 NOTICE 文件。**
+
+---
+
+## 相关文件
+
+- 变更记录：[`CHANGELOG.md`](./CHANGELOG.md)
+- 发布流程与版本口径：[`RELEASE.md`](./RELEASE.md)
+- 基线快照：[`BASELINE.md`](./BASELINE.md) · [`docs/BASELINE.md`](./docs/BASELINE.md)
+- 证据登记（逐条功能对应的可复现凭据）：[`docs/EVIDENCE.md`](./docs/EVIDENCE.md)
+- 运行记录：[`docs/RUNLOG.md`](./docs/RUNLOG.md)
+- 交接说明：[`docs/HANDOFF.md`](./docs/HANDOFF.md)
+- 许可：[`LICENSE`](./LICENSE) · 第三方组件：[`THIRD-PARTY.md`](./THIRD-PARTY.md)
+- English version: [`README_EN.md`](./README_EN.md)

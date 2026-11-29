@@ -342,3 +342,16 @@ Redistributing binaries or source requires keeping `LICENSE` and `THIRD-PARTY.md
 The "NovaKit" name and icon are not licensed with the code (Apache-2.0 §6).
 
 The full statement is in [NOTICE](./NOTICE). **This chapter does not replace the NOTICE file.**
+
+---
+
+## Related Files
+
+- Changelog: [`CHANGELOG.md`](./CHANGELOG.md)
+- Release process and versioning rules: [`RELEASE.md`](./RELEASE.md)
+- Baseline snapshot: [`BASELINE.md`](./BASELINE.md) · [`docs/BASELINE.md`](./docs/BASELINE.md)
+- Evidence log (reproducible proof for each feature): [`docs/EVIDENCE.md`](./docs/EVIDENCE.md)
+- Run log: [`docs/RUNLOG.md`](./docs/RUNLOG.md)
+- Handoff notes: [`docs/HANDOFF.md`](./docs/HANDOFF.md)
+- Licensing: [`LICENSE`](./LICENSE) · Third-party components: [`THIRD-PARTY.md`](./THIRD-PARTY.md)
+- Chinese version: [`README.md`](./README.md)
