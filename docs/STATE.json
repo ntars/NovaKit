@@ -1,16 +1,17 @@
 {
   "phase": "M0",
-  "card": "C0.6",
+  "card": "C0.7",
   "status": "DONE",
   "gate": "green",
   "evidence": "docs/EVIDENCE.md",
-  "nextCard": "C0.7",
+  "nextCard": "C0.8",
   "openItems": [
     "52 条契约命令尚未在 generate_handler! 注册（C0.10 之后应为 0；发布用 check-ipc --strict-registration 判红）",
     "check-ui / check-size / check-licenses / check-refs / check-skips / check-docs 六条门禁未实现，归 C0.9",
-    "IO 写失败统一借 4001 DISK_FULL（errors.json 无通用 STORAGE 码），是否需要 4004 待 C1.x 定"
+    "IO 写失败统一借 4001 DISK_FULL（errors.json 无通用 STORAGE 码），是否需要 4004 待 C1.x 定",
+    "SafeFs 第 7 步只查父目录可写位；磁盘余量与单文件 maxOpenFileMB 预算留给真实写入失败（4001）与 C2.x"
   ],
-  "updatedAt": "2026-11-29T16:10:00Z",
+  "updatedAt": "2026-11-29T16:23:00Z",
   "lock": {
     "owner": "group/ntars",
     "pid": 0,
