@@ -28,3 +28,6 @@
 | C0.7 | 2026-11-29T16:20Z | E1 | `cargo test -p novakit-core --test safe_path_test` | 0 | `15 passed; 0 failed`：相对路径落根内 / `../..` 逃逸 1002 / 绝对路径（/etc/hosts）1002 / `~` 展开出根 1002 / 兄弟目录 `a` vs `ab` 组件级判定 / 软链指向根外 1002 且 message 含「符号链接」/ 读缺失 1003 / 写允许新建但要父目录 / 形态空串·NUL·换行·1025 字节各 1001 / check_segment 拒绝 `/` `\` `..` `.` 与 >255 / SafeFs 读上限 1004 / 原子写无 `.tmp` 残留 / 临时目录唯一且前缀过校验 / 移入废纸篓后原路径消失 |
 | C0.7 | 2026-11-29T16:21Z | E1 | `cargo clippy -p novakit-core --all-targets -- -D warnings` | 0 | `Finished dev profile` |
 | C0.7 | 2026-11-29T16:23Z | E1 | `cargo xtask ci` | 0 | `5/5` 门禁；core 测试 16+14+3+15+13 = 61 条全过 |
+| C0.8 | 2026-11-29T16:35Z | E1 | `cargo test -p novakit-core --test runner_test` | 0 | `9 passed; 0 failed`（0.23s）：`echo hello world` 捕获 stdout/exit 0 · 参数 `a; echo pwned \| cat` 原样传递（不经 shell）· `ls /不存在` 退出码非 0 但仍是 `Ok` 且 stderr 非空 · `sleep 5` + 200ms 超时 → `3004 TASK_TIMEOUT` 且 <3s · `cat` 100KB + 上限 1024 → stdout 恰好 1024 字节且 `truncated=true` · 不存在的可执行文件 → `2001` · 逐行回调收到 alpha/beta/gamma · `sleep 10` + 150ms 取消 → `1007 TOOL_CANCELLED` 且 <5s |
+| C0.8 | 2026-11-29T16:36Z | E1 | `cargo clippy -p novakit-core --all-targets -- -D warnings` | 0 | `Finished dev profile` |
+| C0.8 | 2026-11-29T16:38Z | E1 | `cargo xtask ci` | 0 | `5/5` 门禁；core 测试 16+14+3+9+15+13 = 70 条全过 |
