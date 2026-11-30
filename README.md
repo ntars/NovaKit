@@ -2,7 +2,7 @@
 
 # NovaKit
 
-**仓库描述**：`NovaKit：新电脑装好后第一批小工具，一套即可覆盖——解压、看图转格式、截图标注、批量改名、查找重复文件、格式化 JSON、计算哈希、剪贴板记录、查看启动项，全部离线、免登录、不联网。 | NovaKit: the first batch of utilities for a new computer in one suite — unzip, image conversion, screenshot annotation, batch rename, duplicate finding, JSON, hashing, clipboard and startup items; all offline and account-free.`
+**仓库描述**：`NovaKit：新电脑装好后第一批小工具，一套即可覆盖——解压、看图转格式、截图标注、批量改名、查找重复文件、格式化 JSON、计算哈希、剪贴板记录、查看启动项，全部离线、免登录、不联网。 | NovaKit: offline utilities for a new computer — unzip, images, screenshots, rename, duplicates, JSON, hash, clipboard.`
 
 **话题标签**：`clipboard` `cross-platform` `desktop-app` `developer-tools` `file-manager` `file-tools` `hash` `image-tools` `json` `local-first` `macos` `no-account` `offline` `privacy` `rust` `screenshot` `tauri` `toolkit` `windows` `zero-telemetry`
 
