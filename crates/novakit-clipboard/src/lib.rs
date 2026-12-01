@@ -1,35 +1,41 @@
 // SPDX-License-Identifier: MIT
 
 pub mod clipboard;
+pub mod history;
+pub mod system;
 
-#[derive(Debug)]
-pub enum ClipboardError {
-    NotAvailable,
-    PermissionDenied,
-    InvalidData(String),
+pub use novakit_core::error::NkError;
+
+pub type Result<T> = std::result::Result<T, NkError>;
+
+/// 1001 INVALID_INPUT：写入数据为空或不合法（原 `ClipboardError::InvalidData`）。
+#[must_use]
+pub fn invalid_input(message: impl Into<String>) -> NkError {
+    NkError::new(1001).with_message(message)
 }
 
-impl std::fmt::Display for ClipboardError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            ClipboardError::NotAvailable => write!(f, "剪贴板不可用"),
-            ClipboardError::PermissionDenied => write!(f, "权限不足"),
-            ClipboardError::InvalidData(data) => write!(f, "无效数据: {}", data),
-        }
-    }
+/// 2003 CLIPBOARD_ACCESS_DENIED：剪贴板不可用或被拒绝（原 `ClipboardError::NotAvailable` / `PermissionDenied`）。
+#[must_use]
+pub fn clipboard_denied() -> NkError {
+    NkError::new(2003)
 }
 
-impl std::error::Error for ClipboardError {}
-
-pub type Result<T> = std::result::Result<T, ClipboardError>;
+/// 2001 PERMISSION_DENIED：系统权限不足。
+#[must_use]
+pub fn permission_denied() -> NkError {
+    NkError::new(2001)
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn test_error_display() {
-        let err = ClipboardError::NotAvailable;
-        assert_eq!(format!("{}", err), "剪贴板不可用");
+    fn test_error_codes_are_contractual() {
+        let err = clipboard_denied();
+        assert_eq!(err.code, 2003);
+        assert_eq!(err.name, "CLIPBOARD_ACCESS_DENIED");
+        assert_eq!(invalid_input("文本为空").code, 1001);
+        assert_eq!(permission_denied().code, 2001);
     }
 }

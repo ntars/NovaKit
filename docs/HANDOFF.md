@@ -1,41 +1,35 @@
-# NovaKit Handoff
+# 交接（HANDOFF）
 
-## 当前卡: C0.11（人工卡，停等人）
-## 状态: BLOCKED-ON-HUMAN
-## 下一步: 复核 `docs/BASELINE.md` 并把 `SIGNED-BY:` 填上真实姓名；验收 `grep -q "rustc 1.100" docs/BASELINE.md && grep -q SIGNED-BY docs/BASELINE.md`
+> 按手册 §5.7：只写「当前卡 + 下一条命令」。历史证据在 `docs/EVIDENCE.md`，机器状态在 `docs/STATE.json`。
 
-## 上一卡: C0.10 已完成（gate=green）
-### 证据
-- `docs/EVIDENCE.md` 中 C0.10 的 4 行（tauri build / test -d / check-ipc 1-1-1 / ci 12-12）
-- `cargo tauri build --debug` → `Bundling NovaKit.app` / `Finished 1 bundle` / 30.25 MiB，exit 0
-- `test -d target/debug/bundle/macos/NovaKit.app` → exit 0
-- `cargo xtask ci` → 12/12，exit 0
+## 当前卡
 
-### 本次改动
-- 新增 `src-tauri/src/commands/mod.rs`、`src-tauri/src/commands/ping.rs`
-  - `PingResult { ok: bool, version: &'static str, uptime_ms: u64 }`（derive Serialize）
-  - `#[tauri::command] pub fn cmd_ping() -> PingResult`，`START: OnceLock<Instant>` 记进程启动时刻，`env!("CARGO_PKG_VERSION")` 取版本
-- `src-tauri/src/lib.rs`：加 `mod commands;` 与 `.invoke_handler(tauri::generate_handler![commands::ping::cmd_ping])`
-- `src-tauri/tauri.conf.json`：`productName` `novakit` → `NovaKit`（验收路径要 `NovaKit.app`）；窗口 1280×800，`minWidth 960` / `minHeight 640` / `center: true`；`bundle.targets` `["dmg"]` → `["app"]`
-- `ui/src/main.tsx`：`App` 组件 + `useEffect` 调 `invoke<PingResult>("cmd_ping")`，三态 `pending/ok/error`，`describe(bridge)` 出文案；保留 `IPC_COMMAND_COUNT` 展示
+- **卡号**：T-M1-04（命令面板）—— **DONE**
+- **阶段**：M1 外壳 —— 四张卡（T-M1-01…04）全部 DONE，门禁 `cargo xtask ci` 12/12
+- **下一张卡**：T-M2-01（`text.json` 双向：格式化 + 压缩 + 校验 + 修复）
 
-### 设计要点（下一卡要沿用）
-- **命令体只做三件事**：解析参数、调 core、封装返回；业务逻辑不许写在 `src-tauri/`
-- 命令名必须与 `contracts/ipc.json` 一致，`check-ipc` 第 2 条会拦
-- 前端 invoke 用 `@tauri-apps/api/core` 的 `invoke`，不加 `plugin-fs`/`plugin-shell`（check-ui 会拦）
-- `bundle.targets` 只留 `app`：dmg 打包与签名属发布卡，C0.10 只要求 `.app`
+## 下一条命令
 
-### 未提交内容: 见本次提交（C0.10）
-### 门禁结论: ci 12/12 PASS · fmt clean · core+xtask clippy `-D warnings` 通过
+```bash
+sed -n '855,905p' /Users/ntars/Temp/开发手册/NovaKit-开发手册.md
+```
 
-### 环境备注
-- tauri-cli 2.12.6 · Rust 1.100.0 · Node v26.13.1 / npm 11.20.0（npmmirror）
-- `@tauri-apps/api ~2.12.5` 与 Rust `tauri 2.12.7` 必须同 minor
+- **成功判据**：看到 `#### T-M2-01` 的十字段表，含「产出路径」与「验收命令」。
 
-### 未决问题
-- 51 条契约命令尚未注册（C1.x–C6.x 逐卡补齐；`check-ipc --strict-registration` 在发布时判红）
-- 空壳 crate 仍有 unused dependency 警告（text/file/image/clipboard/media/plugin），随 M1+ 实现自然消失
-- 18 条命令名不符合 `cmd_<域>_<动作>`，C1.x 统一
+## 上一卡证据（T-M1-04）
 
-### 时间: 2026-11-29T17:31Z
-### 交接人: group/ntars
+| 项 | 命令 | 结果 |
+|---|---|---|
+| 构建 | `npm --prefix ui run build` | exit 0 · `✓ 34 modules transformed` |
+| 纯函数自测 | `esbuild … tool/ui-selftest.ts && node /tmp/ui-selftest.cjs` | 11/11 PASS |
+| 门禁 | `cargo xtask ci` | 12/12 PASS |
+
+## 未决（详见 `TODO.md`）
+
+- 真机手记（点开三个工具、`Cmd+K` 输入 `hash`/`zzz`）需人工点验后回填 `docs/EVIDENCE.md`。
+- `tool/ui-selftest.ts` 尚未接入 `cargo xtask ci`。
+- `docs/DOC-COUNTS.json` 的 `cards=61` 与手册 v3 的 62 张未对账；`firstBatchDone` 字段未加。
+
+## 阻塞
+
+- 无。

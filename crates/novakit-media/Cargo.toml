@@ -7,5 +7,5 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
+novakit-core = { path = "../novakit-core" }
 serde = { version = "1.0", features = ["derive"] }
-anyhow.workspace = true

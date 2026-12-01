@@ -7,13 +7,28 @@
 
 use super::safe_path::{Mode, check_segment, resolve_checked};
 use crate::error::NkError;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub trait SafeFs: Send + Sync {
     fn read_bytes(&self, path: &Path, max_bytes: u64) -> Result<Vec<u8>, NkError>;
     fn write_atomic(&self, path: &Path, bytes: &[u8]) -> Result<(), NkError>;
+    /// 改名/移动；**目标已存在则不覆盖**，抛 `1001`（T-M3-01 硬约束）。
+    fn rename(&self, from: &Path, to: &Path) -> Result<(), NkError>;
+    /// 路径是否存在（仍过闸门，不泄露范围外信息）。
+    fn exists(&self, path: &Path) -> Result<bool, NkError>;
+    /// 从头读最多 `max_bytes` 字节；文件更大也不报错（重复文件查找的前缀取样）。
+    fn read_prefix(&self, path: &Path, max_bytes: usize) -> Result<Vec<u8>, NkError>;
+    /// 把多个源文件按序拼成目标文件（流式，不整入内存；分卷合并用）。
+    fn concat(&self, sources: &[PathBuf], target: &Path) -> Result<u64, NkError>;
+    /// 分块流式读全文，大文件不进内存（哈希用）。
+    fn read_stream(
+        &self,
+        path: &Path,
+        chunk: usize,
+        sink: &mut dyn FnMut(&[u8]) -> Result<(), NkError>,
+    ) -> Result<u64, NkError>;
     fn ensure_temp_dir(&self, prefix: &str) -> Result<PathBuf, NkError>;
     fn move_to_trash(&self, path: &Path) -> Result<(), NkError>;
 }
@@ -95,6 +110,93 @@ impl SafeFs for RealFs {
             );
         }
         Ok(())
+    }
+
+    fn rename(&self, from: &Path, to: &Path) -> Result<(), NkError> {
+        let source = self.resolve(from, Mode::Read)?;
+        let target = self.resolve(to, Mode::Write)?;
+        if target.exists() {
+            return Err(NkError::new(1001)
+                .with_message(format!("目标已存在，不覆盖：{}", target.display())));
+        }
+        std::fs::rename(&source, &target).map_err(|e| {
+            NkError::new(4001).with_message(format!(
+                "重命名 {} → {} 失败：{e}",
+                source.display(),
+                target.display()
+            ))
+        })
+    }
+
+    fn exists(&self, path: &Path) -> Result<bool, NkError> {
+        let safe = self.resolve(path, Mode::Write)?;
+        Ok(safe.exists())
+    }
+
+    fn concat(&self, sources: &[PathBuf], target: &Path) -> Result<u64, NkError> {
+        let mut resolved = Vec::with_capacity(sources.len());
+        for source in sources {
+            resolved.push(self.resolve(source, Mode::Read)?);
+        }
+        let dest = self.resolve(target, Mode::Write)?;
+        let temp = dest.with_file_name(format!(".novakit-concat-{}.tmp", nanos()));
+        let mut out = std::fs::File::create(&temp).map_err(|e| {
+            NkError::new(4001).with_message(format!("建临时文件 {} 失败：{e}", temp.display()))
+        })?;
+        let mut total = 0u64;
+        for source in &resolved {
+            let mut input = std::fs::File::open(source).map_err(|e| {
+                NkError::new(1003).with_message(format!("打不开 {}：{e}", source.display()))
+            })?;
+            total = total.saturating_add(std::io::copy(&mut input, &mut out).map_err(|e| {
+                NkError::new(4001).with_message(format!("写 {} 失败：{e}", temp.display()))
+            })?);
+        }
+        out.sync_all()
+            .map_err(|e| NkError::new(4001).with_message(format!("fsync 失败：{e}")))?;
+        drop(out);
+        std::fs::rename(&temp, &dest).map_err(|e| {
+            NkError::new(4001).with_message(format!("落地 {} 失败：{e}", dest.display()))
+        })?;
+        Ok(total)
+    }
+
+    fn read_prefix(&self, path: &Path, max_bytes: usize) -> Result<Vec<u8>, NkError> {
+        let safe = self.resolve(path, Mode::Read)?;
+        let mut file = std::fs::File::open(&safe).map_err(|e| {
+            NkError::new(1003).with_message(format!("打不开 {}：{e}", safe.display()))
+        })?;
+        let mut buffer = vec![0u8; max_bytes.max(1)];
+        let read = file.read(&mut buffer).map_err(|e| {
+            NkError::new(2001).with_message(format!("读 {} 失败：{e}", safe.display()))
+        })?;
+        buffer.truncate(read);
+        Ok(buffer)
+    }
+
+    fn read_stream(
+        &self,
+        path: &Path,
+        chunk: usize,
+        sink: &mut dyn FnMut(&[u8]) -> Result<(), NkError>,
+    ) -> Result<u64, NkError> {
+        let safe = self.resolve(path, Mode::Read)?;
+        let mut file = std::fs::File::open(&safe).map_err(|e| {
+            NkError::new(1003).with_message(format!("打不开 {}：{e}", safe.display()))
+        })?;
+        let mut buffer = vec![0u8; chunk.max(1)];
+        let mut total = 0u64;
+        loop {
+            let read = file.read(&mut buffer).map_err(|e| {
+                NkError::new(2001).with_message(format!("读 {} 失败：{e}", safe.display()))
+            })?;
+            if read == 0 {
+                break;
+            }
+            sink(&buffer[..read])?;
+            total = total.saturating_add(read as u64);
+        }
+        Ok(total)
     }
 
     fn ensure_temp_dir(&self, prefix: &str) -> Result<PathBuf, NkError> {

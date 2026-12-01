@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: MIT
 
-use crate::{ClipboardError, Result};
+use crate::Result;
 
 /// 简单的剪贴板操作（实际应使用 tauri-plugin-clipboard）
 pub fn get_text() -> Result<String> {
     // 实际应用中应使用 tauri-plugin-clipboard
-    Err(ClipboardError::NotAvailable)
+    Err(crate::clipboard_denied())
 }
 
 pub fn set_text(text: &str) -> Result<()> {
     // 实际应用中应使用 tauri-plugin-clipboard
     if text.is_empty() {
-        return Err(ClipboardError::InvalidData("文本为空".to_string()));
+        return Err(crate::invalid_input("文本为空".to_string()));
     }
 
     Ok(())
@@ -19,12 +19,12 @@ pub fn set_text(text: &str) -> Result<()> {
 
 pub fn get_image() -> Result<Vec<u8>> {
     // 实际应用中应使用 tauri-plugin-clipboard
-    Err(ClipboardError::NotAvailable)
+    Err(crate::clipboard_denied())
 }
 
 pub fn set_image(data: &[u8]) -> Result<()> {
     if data.is_empty() {
-        return Err(ClipboardError::InvalidData("数据为空".to_string()));
+        return Err(crate::invalid_input("数据为空".to_string()));
     }
 
     Ok(())

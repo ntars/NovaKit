@@ -92,3 +92,17 @@ impl NkError {
         TABLE.iter().map(|(code, _, _)| *code).collect()
     }
 }
+
+/// `std::io::Error` 的机械映射（手册 6.10 段位：1xxx 输入 / 2xxx 权限 / 4xxx 存储）。
+///
+/// 各工具 crate 的 `?` 依赖这条通道把 io 错误折进契约码，不再自带第二套错误类型。
+impl From<std::io::Error> for NkError {
+    fn from(err: std::io::Error) -> Self {
+        match err.kind() {
+            std::io::ErrorKind::NotFound => Self::new(1003).with_message(err.to_string()),
+            std::io::ErrorKind::PermissionDenied => Self::new(2001).with_message(err.to_string()),
+            std::io::ErrorKind::StorageFull => Self::new(4001).with_message(err.to_string()),
+            _ => Self::new(1006).with_message(err.to_string()),
+        }
+    }
+}

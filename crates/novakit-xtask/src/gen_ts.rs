@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! `cargo xtask gen-ts`：把 `contracts/ipc.json` 渲染成 `ui/src/gen/ipc.ts`。
+//! `cargo xtask gen-ts`：把 `contracts/ipc.json` 与 `contracts/tools.json` 渲染成 `ui/src/gen/ipc.ts`。
 //!
 //! 生成物是契约的镜像（手册 18.5：`gen/` 是生成物，手改一律回退重生成）。
 //! 渲染是确定性的：参数表按参数名字典序输出，diff 只反映契约变化。
@@ -10,11 +10,12 @@ use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
 pub const CONTRACT_PATH: &str = "contracts/ipc.json";
+pub const TOOLS_PATH: &str = "contracts/tools.json";
 pub const OUTPUT_PATH: &str = "ui/src/gen/ipc.ts";
 
 const HEADER: &str = "\
 // SPDX-License-Identifier: MIT
-// 此文件由 `cargo xtask gen-ts` 从 contracts/ipc.json 生成——不要手改。
+// 此文件由 `cargo xtask gen-ts` 从 contracts/ipc.json 与 contracts/tools.json 生成——不要手改。
 // 改契约后重新生成；`cargo xtask check-ipc` 会抓生成物漂移。
 
 /** 参数类型标记，取值与 contracts/ipc.json 的 params 一一对应 */
@@ -65,6 +66,43 @@ pub fn load(root: &Path) -> Result<Vec<IpcEntry>> {
     Ok(entries)
 }
 
+/// 契约里的单个工具（只取界面展示所需的最小字段）。
+#[derive(Debug, Deserialize)]
+pub struct ToolEntry {
+    pub id: String,
+    pub title: String,
+    pub tier: String,
+}
+
+/// 解析工具清单，校验非空、id 唯一、tier 在 T0–T3 内。
+pub fn load_tools(root: &Path) -> Result<Vec<ToolEntry>> {
+    let path = root.join(TOOLS_PATH);
+    let text =
+        std::fs::read_to_string(&path).with_context(|| format!("读取 {} 失败", path.display()))?;
+    let tools: Vec<ToolEntry> =
+        serde_json::from_str(&text).with_context(|| format!("{TOOLS_PATH} 不是预期的数组形状"))?;
+    if tools.is_empty() {
+        bail!("{TOOLS_PATH} 为空：至少要有 1 个工具");
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for tool in &tools {
+        if tool.id.trim().is_empty() || tool.title.trim().is_empty() {
+            bail!("{TOOLS_PATH} 里有空的 id 或 title");
+        }
+        if !matches!(tool.tier.as_str(), "T0" | "T1" | "T2" | "T3") {
+            bail!(
+                "工具 {} 的 tier {:?} 非法：只允许 T0–T3",
+                tool.id,
+                tool.tier
+            );
+        }
+        if !seen.insert(tool.id.clone()) {
+            bail!("工具 id 重复：{}", tool.id);
+        }
+    }
+    Ok(tools)
+}
+
 fn param_type(value: &serde_json::Value) -> Result<&'static str> {
     let raw = value
         .as_str()
@@ -98,11 +136,16 @@ fn render_params(entry: &IpcEntry, in_type_position: bool) -> Result<String> {
 }
 
 /// 渲染整份 TS。纯函数：同样的契约一定得到同样的字节。
-pub fn render(entries: &[IpcEntry]) -> Result<String> {
-    let mut out = String::with_capacity(4096 + entries.len() * 240);
+pub fn render(entries: &[IpcEntry], tools: &[ToolEntry]) -> Result<String> {
+    let mut out = String::with_capacity(4096 + entries.len() * 240 + tools.len() * 96);
     out.push_str(HEADER);
     out.push('\n');
+    render_commands(&mut out, entries)?;
+    render_tools(&mut out, tools);
+    Ok(out)
+}
 
+fn render_commands(out: &mut String, entries: &[IpcEntry]) -> Result<()> {
     out.push_str(
         "/** 全部 IPC 命令名（唯一入口：#[tauri::command]） */\nexport type IpcCommandName =\n",
     );
@@ -149,16 +192,33 @@ pub fn render(entries: &[IpcEntry]) -> Result<String> {
     out.push_str("];\n\n");
 
     out.push_str(&format!(
-        "export const IPC_COMMAND_COUNT = {};\n",
+        "export const IPC_COMMAND_COUNT = {};\n\n",
         entries.len()
     ));
-    Ok(out)
+    Ok(())
+}
+
+fn render_tools(out: &mut String, tools: &[ToolEntry]) {
+    out.push_str(
+        "/** 工具清单（从 contracts/tools.json 生成；数组顺序即界面展示顺序） */\nexport type ToolTier = \"T0\" | \"T1\" | \"T2\" | \"T3\";\n\nexport interface ToolSpec {\n  readonly id: string;\n  readonly title: string;\n  readonly tier: ToolTier;\n}\n\n",
+    );
+    out.push_str("export const TOOL_ENTRIES: readonly ToolSpec[] = [\n");
+    for tool in tools {
+        out.push_str(&format!(
+            "  {{ id: \"{}\", title: \"{}\", tier: \"{}\" }},\n",
+            tool.id, tool.title, tool.tier
+        ));
+    }
+    out.push_str("];\n\n");
+    out.push_str("export const TOOL_IDS: readonly string[] = TOOL_ENTRIES.map((t) => t.id);\n\n");
+    out.push_str(&format!("export const TOOL_COUNT = {};\n", tools.len()));
 }
 
 /// `cargo xtask gen-ts`：写盘。
 pub fn write(root: &Path) -> Result<PathBuf> {
     let entries = load(root)?;
-    let content = render(&entries)?;
+    let tools = load_tools(root)?;
+    let content = render(&entries, &tools)?;
     let path = root.join(OUTPUT_PATH);
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
@@ -180,7 +240,8 @@ fn clip(line: &str) -> String {
 /// `cargo xtask check-ipc` 的第一条规则：生成物必须与契约渲染结果逐字节一致。
 pub fn check(root: &Path) -> Result<usize> {
     let entries = load(root)?;
-    let expected = render(&entries)?;
+    let tools = load_tools(root)?;
+    let expected = render(&entries, &tools)?;
     let path = root.join(OUTPUT_PATH);
     let actual = std::fs::read_to_string(&path).unwrap_or_default();
     if actual == expected {

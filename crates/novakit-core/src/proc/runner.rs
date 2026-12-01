@@ -48,6 +48,22 @@ pub trait Runner: Send + Sync {
         cancel: CancellationToken,
         on_line: &mut dyn FnMut(&str),
     ) -> Result<ProcOutput, NkError>;
+
+    /// 把 `input` 喂给子进程 stdin 再回收输出。
+    ///
+    /// 默认实现直接判不支持，免得每个 Runner 都硬凑一个假实现；
+    /// 需要写 stdin 的场景（`pbcopy` 这类过滤器）用 `StdRunner`。
+    fn run_with_input(
+        &self,
+        bin: &Path,
+        args: &[String],
+        input: &[u8],
+        timeout: Duration,
+        max_bytes: usize,
+    ) -> Result<ProcOutput, NkError> {
+        let _ = (bin, args, input, timeout, max_bytes);
+        Err(NkError::new(1001).with_message("该 Runner 不支持写入子进程 stdin".to_string()))
+    }
 }
 
 /// 同步 Runner。`grace` 是 SIGTERM 与 SIGKILL 之间的宽限（手册 894 规定 2s）。
@@ -79,15 +95,14 @@ impl StdRunner {
     }
 }
 
-impl Runner for StdRunner {
-    fn run(
+impl StdRunner {
+    /// 等子进程跑完并回收三路输出（`run` 与 `run_with_input` 共用）。
+    fn drive(
         &self,
-        bin: &Path,
-        args: &[String],
+        mut child: Child,
         timeout: Duration,
         max_bytes: usize,
     ) -> Result<ProcOutput, NkError> {
-        let mut child = spawn(bin, args)?;
         let stdout = child
             .stdout
             .take()
@@ -140,6 +155,32 @@ impl Runner for StdRunner {
             truncated: out_cut || err_cut,
         })
     }
+}
+
+impl Runner for StdRunner {
+    fn run(
+        &self,
+        bin: &Path,
+        args: &[String],
+        timeout: Duration,
+        max_bytes: usize,
+    ) -> Result<ProcOutput, NkError> {
+        let child = spawn(bin, args, false)?;
+        self.drive(child, timeout, max_bytes)
+    }
+
+    fn run_with_input(
+        &self,
+        bin: &Path,
+        args: &[String],
+        input: &[u8],
+        timeout: Duration,
+        max_bytes: usize,
+    ) -> Result<ProcOutput, NkError> {
+        let mut child = spawn(bin, args, true)?;
+        feed_stdin(&mut child, input)?;
+        self.drive(child, timeout, max_bytes)
+    }
 
     fn run_streaming(
         &self,
@@ -148,7 +189,7 @@ impl Runner for StdRunner {
         cancel: CancellationToken,
         on_line: &mut dyn FnMut(&str),
     ) -> Result<ProcOutput, NkError> {
-        let mut child = spawn(bin, args)?;
+        let mut child = spawn(bin, args, false)?;
         let (stdout, stderr) = take_pipes(&mut child)?;
 
         let limit = self.max_bytes;
@@ -236,19 +277,39 @@ fn take_pipes(
     Ok((stdout, stderr))
 }
 
-fn spawn(bin: &Path, args: &[String]) -> Result<Child, NkError> {
+fn spawn(bin: &Path, args: &[String], stdin_piped: bool) -> Result<Child, NkError> {
     if bin.as_os_str().is_empty() {
         return Err(NkError::new(1001).with_message("可执行文件路径为空".to_string()));
     }
+    let stdin = if stdin_piped {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    };
     Command::new(bin)
         .args(args)
-        .stdin(Stdio::null())
+        .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|err| {
             NkError::new(2001).with_message(format!("启动 {} 失败：{err}", bin.display()))
         })
+}
+
+/// 后台线程把 `input` 写进子进程 stdin，写不完也不阻塞父进程回收。
+fn feed_stdin(child: &mut Child, input: &[u8]) -> Result<(), NkError> {
+    use std::io::Write;
+    let mut stdin = child
+        .stdin
+        .take()
+        .ok_or_else(|| NkError::new(1006).with_message("无法取得 stdin 管道".to_string()))?;
+    let data = input.to_vec();
+    std::thread::spawn(move || {
+        let _ = stdin.write_all(&data);
+        let _ = stdin.flush();
+    });
+    Ok(())
 }
 
 /// 读到上限为止：超出后继续 drain 但丢弃，避免子进程被管道写阻塞。

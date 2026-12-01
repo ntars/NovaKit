@@ -9,7 +9,7 @@
 //! `cargo deny` 不在 PATH 时记 SKIP（`ci --strict` 会把它判红）。
 
 use super::{GateReport, collect_files, display, read_lines};
-use anyhow::{Result, bail};
+use anyhow::{Result, anyhow, bail};
 use std::path::Path;
 
 const APACHE: &str = "SPDX-License-Identifier: MIT";
@@ -31,6 +31,8 @@ pub fn check(root: &Path) -> Result<GateReport> {
         );
     }
 
+    let bundled = check_bundled(root)?;
+
     let denied = npm_forbidden(root)?;
     if !denied.is_empty() {
         bail!(
@@ -40,7 +42,7 @@ pub fn check(root: &Path) -> Result<GateReport> {
         );
     }
 
-    finish_report(root, files.len())
+    finish_report(root, files.len() + bundled)
 }
 
 fn source_files(root: &Path) -> Vec<std::path::PathBuf> {
@@ -74,6 +76,99 @@ fn check_headers(root: &Path, files: &[std::path::PathBuf]) -> Vec<String> {
         }
     }
     bad
+}
+
+/// 随包分发的第三方可执行组件必须逐项登记（手册 §6.7.5 / T-M5-01 第 ⑥ 条）。
+///
+/// 四项硬要求：条目数固定为 2、字段齐全、许可证在白名单、许可证全文随包存在且不是空壳。
+fn check_bundled(root: &Path) -> Result<usize> {
+    const REQUIRED: usize = 2;
+    let text = std::fs::read_to_string(root.join("tool/licenses.json"))?;
+    let value: serde_json::Value = serde_json::from_str(&text)?;
+    let allowed = string_list(&value, "allowed");
+    let bundled = value
+        .get("bundled")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| anyhow!("tool/licenses.json 缺少 bundled 段（手册 §6.7.5）"))?;
+    if bundled.len() != REQUIRED {
+        bail!(
+            "tool/licenses.json 的 bundled 段有 {} 项，应为 {REQUIRED} 项（ffmpeg 与 7-Zip）",
+            bundled.len()
+        );
+    }
+    let mut problems = Vec::new();
+    for item in bundled {
+        problems.extend(bundled_problems(root, item, &allowed));
+    }
+    if !problems.is_empty() {
+        bail!(
+            "bundled 段有 {} 处不合规：\n  {}",
+            problems.len(),
+            problems.join("\n  ")
+        );
+    }
+    Ok(bundled.len())
+}
+
+fn string_list(value: &serde_json::Value, key: &str) -> Vec<String> {
+    value
+        .get(key)
+        .and_then(|v| v.as_array())
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| item.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// 单项检查；返回问题清单（空 = 合规）。
+fn bundled_problems(root: &Path, item: &serde_json::Value, allowed: &[String]) -> Vec<String> {
+    let name = item
+        .get("name")
+        .and_then(|v| v.as_str())
+        .unwrap_or("<未命名>");
+    let mut problems = Vec::new();
+    for field in [
+        "name",
+        "version",
+        "license",
+        "url",
+        "source",
+        "license_file",
+    ] {
+        let present = item
+            .get(field)
+            .and_then(|v| v.as_str())
+            .is_some_and(|text| !text.is_empty());
+        if !present {
+            problems.push(format!("bundled/{name} 缺少字段 {field}"));
+        }
+    }
+    let used = item
+        .get("used_by")
+        .and_then(|v| v.as_array())
+        .is_some_and(|list| !list.is_empty());
+    if !used {
+        problems.push(format!("bundled/{name} 的 used_by 为空"));
+    }
+    let license = item.get("license").and_then(|v| v.as_str()).unwrap_or("");
+    if !license.is_empty() && !allowed.iter().any(|ok| ok == license) {
+        problems.push(format!("bundled/{name} 的许可证 {license} 不在白名单"));
+    }
+    if let Some(file) = item.get("license_file").and_then(|v| v.as_str()) {
+        let path = root.join(file);
+        match std::fs::metadata(&path) {
+            Ok(meta) if meta.len() >= 1024 => {}
+            Ok(meta) => problems.push(format!(
+                "bundled/{name} 的许可证全文 {file} 只有 {} 字节，像空壳",
+                meta.len()
+            )),
+            Err(_) => problems.push(format!("bundled/{name} 的许可证全文 {file} 不存在")),
+        }
+    }
+    problems
 }
 
 fn finish_report(root: &Path, file_count: usize) -> Result<GateReport> {

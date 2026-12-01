@@ -4,34 +4,39 @@ pub mod component;
 pub mod player;
 pub mod transcode;
 
-#[derive(Debug)]
-pub enum MediaError {
-    ComponentNotFound(String),
-    InvalidFormat(String),
-    PermissionDenied,
+pub use novakit_core::error::NkError;
+
+pub type Result<T> = std::result::Result<T, NkError>;
+
+/// 1001 INVALID_INPUT：路径、格式或参数不合法（原 `MediaError::InvalidFormat`）。
+#[must_use]
+pub fn invalid_input(message: impl Into<String>) -> NkError {
+    NkError::new(1001).with_message(message)
 }
 
-impl std::fmt::Display for MediaError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            MediaError::ComponentNotFound(comp) => write!(f, "组件未找到: {}", comp),
-            MediaError::InvalidFormat(fmt) => write!(f, "无效格式: {}", fmt),
-            MediaError::PermissionDenied => write!(f, "权限不足"),
-        }
-    }
+/// 3001 COMPONENT_NOT_FOUND：随包组件缺失（原 `MediaError::ComponentNotFound`）。
+#[must_use]
+pub fn component_missing(message: impl Into<String>) -> NkError {
+    NkError::new(3001).with_message(message)
 }
 
-impl std::error::Error for MediaError {}
-
-pub type Result<T> = std::result::Result<T, MediaError>;
+/// 2001 PERMISSION_DENIED（原 `MediaError::PermissionDenied`）。
+#[must_use]
+pub fn permission_denied() -> NkError {
+    NkError::new(2001)
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn test_error_display() {
-        let err = MediaError::ComponentNotFound("ffmpeg".to_string());
-        assert_eq!(format!("{}", err), "组件未找到: ffmpeg");
+    fn test_error_codes_are_contractual() {
+        let err = component_missing("ffmpeg");
+        assert_eq!(err.code, 3001);
+        assert_eq!(err.name, "COMPONENT_NOT_FOUND");
+        assert!(err.message.contains("ffmpeg"));
+        assert_eq!(invalid_input("空路径").code, 1001);
+        assert_eq!(permission_denied().code, 2001);
     }
 }

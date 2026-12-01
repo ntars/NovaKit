@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-use crate::{PluginError, PluginRequest, PluginResponse, Result};
+use crate::{PluginRequest, PluginResponse, Result};
 
 /// 插件协议处理
 pub fn encode_request(method: &str, params: Option<&str>) -> Result<String> {
     if method.is_empty() {
-        return Err(PluginError::InvalidProtocol("方法名为空".to_string()));
+        return Err(crate::plugin_protocol("方法名为空".to_string()));
     }
 
     let params_str = params.map(|s| s.to_string());
@@ -14,15 +14,15 @@ pub fn encode_request(method: &str, params: Option<&str>) -> Result<String> {
         params: params_str,
     };
 
-    Ok(serde_json::to_string(&request)?)
+    serde_json::to_string(&request).map_err(crate::serde_error)
 }
 
 pub fn decode_request(data: &str) -> Result<PluginRequest> {
     if data.is_empty() {
-        return Err(PluginError::InvalidProtocol("数据为空".to_string()));
+        return Err(crate::plugin_protocol("数据为空".to_string()));
     }
 
-    Ok(serde_json::from_str(data)?)
+    serde_json::from_str(data).map_err(crate::serde_error)
 }
 
 pub fn encode_response(success: bool, data: Option<&str>) -> Result<String> {
@@ -32,15 +32,15 @@ pub fn encode_response(success: bool, data: Option<&str>) -> Result<String> {
         error: None,
     };
 
-    Ok(serde_json::to_string(&response)?)
+    serde_json::to_string(&response).map_err(crate::serde_error)
 }
 
 pub fn decode_response(data: &str) -> Result<PluginResponse> {
     if data.is_empty() {
-        return Err(PluginError::InvalidProtocol("数据为空".to_string()));
+        return Err(crate::plugin_protocol("数据为空".to_string()));
     }
 
-    Ok(serde_json::from_str(data)?)
+    serde_json::from_str(data).map_err(crate::serde_error)
 }
 
 #[cfg(test)]
