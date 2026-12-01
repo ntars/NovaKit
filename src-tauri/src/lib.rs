@@ -40,7 +40,8 @@ pub fn run() {
             commands::clipboard::cmd_clipboard_set,
             commands::clipboard::cmd_clipboard_clear,
             commands::media::media_player,
-            commands::media::media_transcode
+            commands::media::media_transcode,
+            commands::media::media_info
         ])
         .setup(setup_app)
         .on_window_event(|window, event| {

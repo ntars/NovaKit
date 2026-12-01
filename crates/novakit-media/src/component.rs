@@ -16,6 +16,7 @@ use crate::Result;
 
 /// ffmpeg 的 sidecar 名（`.app/Contents/MacOS/ffmpeg`）。
 pub const FFMPEG: &str = "ffmpeg";
+pub const FFPROBE: &str = "ffprobe";
 /// 7-Zip 的 sidecar 名。
 pub const SEVENZIP: &str = "7z";
 /// 手册 §6.7.4 锁定的 ffmpeg 版本前缀。

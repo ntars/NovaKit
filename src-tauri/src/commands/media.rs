@@ -108,3 +108,53 @@ fn default_output(input: &std::path::Path) -> std::path::PathBuf {
         .unwrap_or("mp4");
     parent.join(format!("{stem}-transcoded.{ext}"))
 }
+
+/// `media_info { path }` 的返回。
+#[derive(Debug, Serialize)]
+pub struct MediaInfoResult {
+    pub path: String,
+    pub duration_secs: f64,
+    pub bit_rate: u64,
+    pub video_streams: Vec<VideoStreamInfo>,
+    pub audio_streams: Vec<AudioStreamInfo>,
+}
+
+/// 视频流信息。
+#[derive(Debug, Serialize)]
+pub struct VideoStreamInfo {
+    pub codec_name: String,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+}
+
+/// 音频流信息。
+#[derive(Debug, Serialize)]
+pub struct AudioStreamInfo {
+    pub codec_name: String,
+    pub sample_rate: Option<u32>,
+    pub channels: Option<u32>,
+}
+
+/// `media_info { path }`：读取媒体文件的时长/码率/分辨率/编码信息。
+#[tauri::command]
+pub fn media_info(path: String) -> Result<MediaInfoResult, NkError> {
+    if path.trim().is_empty() {
+        return Err(NkError::new(1001).with_message("路径为空".to_string()));
+    }
+    let info = novakit_media::info::media_info(std::path::Path::new(&path))?;
+    Ok(MediaInfoResult {
+        path: info.path,
+        duration_secs: info.duration_secs,
+        bit_rate: info.bit_rate,
+        video_streams: info.video_streams.into_iter().map(|v| VideoStreamInfo {
+            codec_name: v.codec_name,
+            width: v.width,
+            height: v.height,
+        }).collect(),
+        audio_streams: info.audio_streams.into_iter().map(|a| AudioStreamInfo {
+            codec_name: a.codec_name,
+            sample_rate: a.sample_rate,
+            channels: a.channels,
+        }).collect(),
+    })
+}
