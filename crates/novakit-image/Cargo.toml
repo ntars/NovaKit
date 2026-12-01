@@ -7,5 +7,11 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
+novakit-core = { path = "../novakit-core" }
 serde = { version = "1.0", features = ["derive"] }
-anyhow.workspace = true
+oxipng = { version = "9.1", default-features = false, features = ["parallel"] }
+pdf = "0.9"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp", "tiff"] }
+
+[dev-dependencies]
+serde_json = "1.0"

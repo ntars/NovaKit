@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-use crate::{FileError, Result};
+use crate::Result;
 
 pub fn list_directory(path: &str) -> Result<Vec<String>> {
-    let entries = std::fs::read_dir(path).map_err(|_| FileError::NotFound(path.to_string()))?;
+    let entries = std::fs::read_dir(path).map_err(|_| crate::not_found(path.to_string()))?;
 
     let mut files = Vec::new();
     for entry in entries {
@@ -21,7 +21,7 @@ pub fn list_files_recursive(path: &str, max_depth: usize) -> Result<Vec<String>>
         return Ok(Vec::new());
     }
 
-    let entries = std::fs::read_dir(path).map_err(|_| FileError::NotFound(path.to_string()))?;
+    let entries = std::fs::read_dir(path).map_err(|_| crate::not_found(path.to_string()))?;
 
     let mut files = Vec::new();
     for entry in entries {

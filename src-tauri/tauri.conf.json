@@ -36,6 +36,10 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
-    }
+    },
+    "externalBin": [
+      "binaries/ffmpeg",
+      "binaries/7z"
+    ]
   }
 }

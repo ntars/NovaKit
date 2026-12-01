@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 此文件由 `cargo xtask gen-ts` 从 contracts/ipc.json 生成——不要手改。
+// 此文件由 `cargo xtask gen-ts` 从 contracts/ipc.json 与 contracts/tools.json 生成——不要手改。
 // 改契约后重新生成；`cargo xtask check-ipc` 会抓生成物漂移。
 
 /** 参数类型标记，取值与 contracts/ipc.json 的 params 一一对应 */
@@ -235,3 +235,55 @@ export const IPC_COMMANDS: readonly IpcCommandSpec[] = [
 ];
 
 export const IPC_COMMAND_COUNT = 52;
+
+/** 工具清单（从 contracts/tools.json 生成；数组顺序即界面展示顺序） */
+export type ToolTier = "T0" | "T1" | "T2" | "T3";
+
+export interface ToolSpec {
+  readonly id: string;
+  readonly title: string;
+  readonly tier: ToolTier;
+}
+
+export const TOOL_ENTRIES: readonly ToolSpec[] = [
+  { id: "file.rename", title: "批量重命名", tier: "T0" },
+  { id: "file.dupes", title: "重复文件查找", tier: "T0" },
+  { id: "file.hash", title: "哈希校验", tier: "T0" },
+  { id: "file.split", title: "文件分割/合并", tier: "T0" },
+  { id: "file.disk", title: "磁盘空间分析", tier: "T0" },
+  { id: "file.diff", title: "文本比较", tier: "T0" },
+  { id: "file.search", title: "文件名搜索", tier: "T0" },
+  { id: "file.fixname", title: "文件名编码修复", tier: "T0" },
+  { id: "file.archive", title: "解压/压缩", tier: "T2" },
+  { id: "file.preview", title: "压缩包预览", tier: "T2" },
+  { id: "image.view", title: "图片查看", tier: "T0" },
+  { id: "image.convert", title: "格式转换", tier: "T0" },
+  { id: "image.compress", title: "图片压缩", tier: "T0" },
+  { id: "image.batch", title: "图片批处理", tier: "T0" },
+  { id: "sys.picker", title: "屏幕取色", tier: "T1" },
+  { id: "sys.capture", title: "截图标注", tier: "T1" },
+  { id: "text.editor", title: "纯文本编辑器", tier: "T0" },
+  { id: "text.markdown", title: "Markdown 编辑/预览", tier: "T0" },
+  { id: "text.textkit", title: "文本工具箱", tier: "T0" },
+  { id: "pdf.view", title: "PDF 概览", tier: "T1" },
+  { id: "text.json", title: "JSON 格式化", tier: "T0" },
+  { id: "text.codec", title: "编码转换", tier: "T0" },
+  { id: "media.player", title: "音视频播放", tier: "T1" },
+  { id: "media.transcode", title: "音视频转码", tier: "T2" },
+  { id: "media.info", title: "媒体信息", tier: "T2" },
+  { id: "text.regex", title: "正则测试", tier: "T0" },
+  { id: "text.timestamp", title: "时间戳/时区", tier: "T0" },
+  { id: "text.qr", title: "二维码", tier: "T0" },
+  { id: "text.color", title: "颜色转换", tier: "T0" },
+  { id: "dev.http", title: "简易 API 调试", tier: "T0" },
+  { id: "dev.calc", title: "计算器/单位换算", tier: "T0" },
+  { id: "dev.password", title: "密码生成", tier: "T0" },
+  { id: "sys.clipboard", title: "剪贴板历史", tier: "T1" },
+  { id: "sys.notes", title: "便签/待办", tier: "T0" },
+  { id: "sys.sysinfo", title: "系统信息", tier: "T1" },
+  { id: "sys.process", title: "进程管理", tier: "T1" },
+];
+
+export const TOOL_IDS: readonly string[] = TOOL_ENTRIES.map((t) => t.id);
+
+export const TOOL_COUNT = 36;

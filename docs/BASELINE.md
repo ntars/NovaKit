@@ -1,7 +1,7 @@
 # NovaKit 基线（BASELINE）
 
 > 卡：C0.11 · 性质：**人工卡**（`auto=否`）
-> 状态：**待签字** —— 未经本人签字，M1 不得开始。
+> 状态：**已签字（2026-12-01）** —— 复核记录见 §1.1，M1 已开始。
 > 验收命令：`grep -q "rustc 1.100" docs/BASELINE.md && grep -q SIGNED-BY docs/BASELINE.md`
 
 ## 1. 实测版本（2026-11-29，本机）
@@ -17,6 +17,31 @@
 | npm | `11.20.0` | registry = npmmirror |
 | cargo-deny | `0.22.2` | `check-licenses` 依赖它 |
 | 调试包体积 | `NovaKit.app` 30.25 MiB | `cargo tauri build --debug` |
+
+### 1.1 复核记录（2026-12-01，C0.11 执行时重测）
+
+| 项 | 复核命令 | 实测 | 与上表 |
+|---|---|---|---|
+| rustc | `rustc --version` | `rustc 1.100.0 (0ef1bc386 2026-11-09)` | 一致 |
+| cargo | `cargo --version` | `cargo 1.100.0 (3acc79c0c 2026-11-05)` | 一致 |
+| 工具链锁定 | `cat rust-toolchain.toml` | `channel = "1.100.0"` + `rustfmt`/`clippy` | 一致 |
+| tauri-cli | `cargo tauri --version` | `tauri-cli 2.12.6` | 一致 |
+| cargo-deny | `cargo deny --version` | `cargo-deny 0.22.2` | 一致 |
+| Node | `node -v` | `v26.13.1` | 一致 |
+| 包体积 | `du -sh target/debug/bundle/macos/NovaKit.app` | `30M` | 一致（30.25 MiB） |
+| 门禁 | `cargo xtask ci` | `12/12`，exit 0 | 一致 |
+
+结论：BASELINE §1 的 8 项实测值在本机可复现，§2 的默认决策与 §3 冻结表无异议。
+
+## 1.2 体积变化记录（E-12 / 准入第 16 条）
+
+| 日期 | 版本 | `NovaKit.app` 体积 | 变化 | 原因 |
+|---|---|---|---|---|
+| 2026-11-29 | 0.1.0 | 30.25 MiB | 基线 | 骨架，无外部组件 |
+| 2026-12-01 | 0.2.0-dev | 83 MiB（`du -sh`） | +52.75 MiB | 随包分发 ffmpeg 7.1（LGPL，两个 arch）+ 7-Zip 25.01 |
+
+预算 120MB，余量约 37MB。组件明细：`ffmpeg-aarch64` 20.4 MiB、`ffmpeg-x86_64` 21.9 MiB、
+`7z-*` 各 5.6 MiB（universal，两份内容相同）。
 
 ## 2. 默认决策（冻结到 M7，改动需新卡）
 
@@ -55,7 +80,7 @@
 ## 5. 签字
 
 ```
-SIGNED-BY: <待人工填写：姓名 / 日期>
+SIGNED-BY: YG / 2026-12-01
 ```
 
 签字即表示：上表版本与决策可接受，欠账已知悉，允许进入 M1。

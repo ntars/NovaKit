@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-use crate::{Result, TextError};
+use crate::Result;
 use std::fs;
 
 pub fn compare_files(path1: &str, path2: &str) -> Result<String> {
-    let content1 =
-        fs::read_to_string(path1).map_err(|_| TextError::FileNotFound(path1.to_string()))?;
-    let content2 =
-        fs::read_to_string(path2).map_err(|_| TextError::FileNotFound(path2.to_string()))?;
+    let content1 = fs::read_to_string(path1).map_err(|_| crate::not_found(path1.to_string()))?;
+    let content2 = fs::read_to_string(path2).map_err(|_| crate::not_found(path2.to_string()))?;
 
     let diff = compute_diff(&content1, &content2);
     Ok(diff)

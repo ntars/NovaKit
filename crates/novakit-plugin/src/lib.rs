@@ -4,7 +4,10 @@ pub mod host;
 pub mod protocol;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Error as SerdeError;
+
+pub use novakit_core::error::NkError;
+
+pub type Result<T> = std::result::Result<T, NkError>;
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PluginManifest {
@@ -30,34 +33,35 @@ pub struct PluginResponse {
     pub error: Option<String>,
 }
 
-#[derive(Debug)]
-pub enum PluginError {
-    NotFound(String),
-    InvalidProtocol(String),
-    PermissionDenied,
-    Serde(SerdeError),
+/// 1005 TOOL_NOT_FOUND：插件未注册/未安装（原 `PluginError::NotFound`，语义挤占，见 ERRORS.md）。
+#[must_use]
+pub fn plugin_missing(message: impl Into<String>) -> NkError {
+    NkError::new(1005).with_message(message)
 }
 
-impl std::fmt::Display for PluginError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            PluginError::NotFound(name) => write!(f, "插件未找到: {}", name),
-            PluginError::InvalidProtocol(msg) => write!(f, "协议错误: {}", msg),
-            PluginError::PermissionDenied => write!(f, "权限不足"),
-            PluginError::Serde(e) => write!(f, "序列化错误: {}", e),
-        }
-    }
+/// 5003 PLUGIN_COMMUNICATION_ERROR：协议帧不合法（原 `PluginError::InvalidProtocol`）。
+#[must_use]
+pub fn plugin_protocol(message: impl Into<String>) -> NkError {
+    NkError::new(5003).with_message(message)
 }
 
-impl std::error::Error for PluginError {}
-
-impl From<SerdeError> for PluginError {
-    fn from(err: SerdeError) -> Self {
-        PluginError::Serde(err)
-    }
+/// 1001 INVALID_INPUT：入参形态不合法，含 JSON 序列化失败（原 `PluginError::Serde`）。
+#[must_use]
+pub fn invalid_input(message: impl Into<String>) -> NkError {
+    NkError::new(1001).with_message(message)
 }
 
-pub type Result<T> = std::result::Result<T, PluginError>;
+/// 2001 PERMISSION_DENIED（原 `PluginError::PermissionDenied`）。
+#[must_use]
+pub fn permission_denied() -> NkError {
+    NkError::new(2001)
+}
+
+/// 序列化失败的统一包装（替代 `impl From<serde_json::Error> for PluginError`）。
+#[must_use]
+pub fn serde_error(err: impl std::fmt::Display) -> NkError {
+    invalid_input(format!("序列化错误: {err}"))
+}
 
 #[cfg(test)]
 mod tests {
@@ -74,5 +78,13 @@ mod tests {
 
         let json = serde_json::to_string(&manifest).unwrap();
         assert!(json.contains("\"name\":\"test\""));
+    }
+
+    #[test]
+    fn test_error_codes_are_contractual() {
+        assert_eq!(plugin_missing("x").code, 1005);
+        assert_eq!(plugin_protocol("坏帧").code, 5003);
+        assert_eq!(serde_error("bad").code, 1001);
+        assert_eq!(permission_denied().code, 2001);
     }
 }

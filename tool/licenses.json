@@ -16,10 +16,44 @@
     "CC-BY-4.0",
     "LGPL",
     "LGPL-2.1",
+    "LGPL-2.1-or-later",
     "LGPL-3.0",
     "LGPL/GPL",
     "N/A"
   ],
-  "denied_standalone": ["GPL-2.0", "GPL-3.0", "AGPL-3.0", "SSPL-1.0"],
-  "denied_note": "allowed 里含 LGPL 的组合（LGPL、LGPL/GPL）表示可择 LGPL 使用；纯 GPL/AGPL/SSPL 只能在 docs-only + copied=false 下出现在 refs 里。"
+  "denied_standalone": [
+    "GPL-2.0",
+    "GPL-3.0",
+    "AGPL-3.0",
+    "SSPL-1.0"
+  ],
+  "denied_note": "allowed 里含 LGPL 的组合（LGPL、LGPL/GPL）表示可择 LGPL 使用；纯 GPL/AGPL/SSPL 只能在 docs-only + copied=false 下出现在 refs 里。",
+  "bundled": [
+    {
+      "name": "ffmpeg",
+      "version": "7.1",
+      "license": "LGPL-2.1-or-later",
+      "url": "https://ffmpeg.org/",
+      "source": "https://ffmpeg.org/releases/ffmpeg-7.1.tar.xz",
+      "build": "--disable-gpl --disable-nonfree --disable-shared --enable-static",
+      "used_by": [
+        "media.transcode",
+        "media.info"
+      ],
+      "license_file": "licenses/ffmpeg-LGPL-2.1.txt"
+    },
+    {
+      "name": "7-Zip",
+      "version": "25.01",
+      "license": "LGPL-2.1-or-later",
+      "url": "https://7-zip.org/",
+      "source": "https://www.7-zip.org/a/7z2501-mac.tar.xz",
+      "build": "官方 macos 发行版，未修改",
+      "used_by": [
+        "file.archive",
+        "file.preview"
+      ],
+      "license_file": "licenses/7zip-LICENSE.txt"
+    }
+  ]
 }

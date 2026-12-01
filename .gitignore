@@ -22,3 +22,6 @@ logs/
 
 # Local config (if any)
 .local-config.json
+
+# Tauri sidecar 二进制（scripts/fetch-binaries.sh 生成，80MB 不入库）
+src-tauri/binaries/

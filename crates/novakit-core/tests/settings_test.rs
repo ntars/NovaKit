@@ -7,6 +7,7 @@
 use novakit_core::settings::migrate::{self, migrations};
 use novakit_core::settings::{
     self, AppSettings, FILE_NAME, FileSettingsStore, LoadOutcome, SCHEMA_VERSION, SettingsStore,
+    WindowGeom,
 };
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -290,4 +291,41 @@ fn test_store_patch_persists_and_survives_reopen() {
     assert_eq!(reopened.get().limits.max_open_file_mb, 64);
     assert_eq!(reopened.get().local_stats.launches, 1);
     assert_eq!(reopened.dir(), dir.path());
+}
+
+#[test]
+fn test_window_geometry_roundtrip_and_legacy_file() {
+    let dir = TempDir::new("window");
+    let (store, _) = FileSettingsStore::open(dir.path().to_path_buf()).expect("打开");
+    store
+        .patch(&mut |s| {
+            s.window = Some(WindowGeom {
+                width: 1200,
+                height: 800,
+                x: 40,
+                y: 60,
+                maximized: false,
+                extra: Default::default(),
+            });
+        })
+        .expect("写入窗口几何");
+
+    let path = dir.path().join(FILE_NAME);
+    let raw = std::fs::read_to_string(&path).expect("读回 settings.json");
+    assert!(raw.contains("\"window\""), "window 键应落盘：{raw}");
+    assert!(raw.contains("1200"));
+
+    let (reopened, outcome) = FileSettingsStore::open(dir.path().to_path_buf()).expect("重开");
+    assert!(matches!(outcome, LoadOutcome::Loaded(_)));
+    let geom = reopened.get().window.expect("窗口几何应从磁盘恢复");
+    assert_eq!(
+        (geom.width, geom.height, geom.x, geom.y),
+        (1200, 800, 40, 60)
+    );
+
+    // 旧版文件没有 window 键：缺省 None，且不算迁移（schemaVersion 未变）
+    std::fs::write(&path, "{\"schemaVersion\":1,\"theme\":\"light\"}").expect("写旧文件");
+    let (legacy, outcome) = FileSettingsStore::open(dir.path().to_path_buf()).expect("读旧文件");
+    assert!(legacy.get().window.is_none());
+    assert!(matches!(outcome, LoadOutcome::Loaded(_)));
 }

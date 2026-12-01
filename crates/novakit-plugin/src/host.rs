@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-use crate::{PluginError, PluginManifest, Result};
+use crate::{PluginManifest, Result};
 
 /// 插件宿主
 pub struct PluginHost {
@@ -17,11 +17,11 @@ impl PluginHost {
 
     pub fn load_manifest(&self, name: &str) -> Result<PluginManifest> {
         if name.is_empty() {
-            return Err(PluginError::NotFound("插件名为空".to_string()));
+            return Err(crate::plugin_missing("插件名为空".to_string()));
         }
 
         // 实际应用中应读取 plugins_dir/name/manifest.json
-        Err(PluginError::NotFound(format!("请安装插件: {}", name)))
+        Err(crate::plugin_missing(format!("请安装插件: {}", name)))
     }
 
     pub fn list_plugins(&self) -> Result<Vec<String>> {
@@ -30,7 +30,7 @@ impl PluginHost {
 
     pub fn invoke(&self, name: &str, method: &str) -> Result<String> {
         if name.is_empty() || method.is_empty() {
-            return Err(PluginError::InvalidProtocol("参数为空".to_string()));
+            return Err(crate::plugin_protocol("参数为空".to_string()));
         }
 
         // 实际应用中应调用插件进程

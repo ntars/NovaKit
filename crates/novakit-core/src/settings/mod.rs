@@ -124,6 +124,25 @@ impl Default for LocalStats {
     }
 }
 
+/// 主窗口几何（T-M1-03）：上次关闭时的尺寸/位置/最大化状态。
+///
+/// 存在 `settings.json` 的 `window` 键下；缺省为 `null` → 用 `tauri.conf.json` 的默认值。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WindowGeom {
+    #[serde(default)]
+    pub width: u32,
+    #[serde(default)]
+    pub height: u32,
+    #[serde(default)]
+    pub x: i32,
+    #[serde(default)]
+    pub y: i32,
+    #[serde(default)]
+    pub maximized: bool,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
 /// 配置根。字段与手册 5.1 的 JSON 一一对应；`extra` 收留本版不认识的键。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AppSettings {
@@ -149,6 +168,9 @@ pub struct AppSettings {
     pub privacy: Privacy,
     #[serde(rename = "localStats", default)]
     pub local_stats: LocalStats,
+    /// 主窗口几何；`null` 表示「从未调整过」，启动时沿用 tauri.conf.json。
+    #[serde(default)]
+    pub window: Option<WindowGeom>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -183,6 +205,7 @@ impl Default for AppSettings {
             limits: Limits::default(),
             privacy: Privacy::default(),
             local_stats: LocalStats::default(),
+            window: None,
             extra: Map::new(),
         }
     }

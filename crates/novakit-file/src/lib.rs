@@ -1,90 +1,54 @@
 // SPDX-License-Identifier: Apache-2.0
 
+pub mod archive;
+pub mod diff;
+pub mod disk;
+pub mod dupes;
+pub mod fixname;
+pub mod hash;
 pub mod list;
-pub mod safe_path;
+pub mod rename;
 pub mod search;
+pub mod split;
 
-use std::io;
-use std::path::PathBuf;
+pub use novakit_core::error::NkError;
 
-#[derive(Debug)]
-pub enum FileError {
-    PathTraversalAttempt(PathBuf),
-    InvalidPath(String),
-    NotFound(String),
-    PermissionDenied,
+pub type Result<T> = std::result::Result<T, NkError>;
+
+/// 1002 PATH_ESCAPE：路径逃出允许范围（原 `FileError::PathTraversalAttempt`）。
+#[must_use]
+pub fn path_escape(path: impl AsRef<std::path::Path>) -> NkError {
+    NkError::new(1002).with_message(format!("路径穿越尝试: {}", path.as_ref().display()))
 }
 
-impl std::fmt::Display for FileError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            FileError::PathTraversalAttempt(path) => write!(f, "路径穿越尝试: {}", path.display()),
-            FileError::InvalidPath(path) => write!(f, "无效路径: {}", path),
-            FileError::NotFound(path) => write!(f, "文件不存在: {}", path),
-            FileError::PermissionDenied => write!(f, "权限不足"),
-        }
-    }
+/// 1001 INVALID_INPUT：路径形态不合法（原 `FileError::InvalidPath`）。
+#[must_use]
+pub fn invalid_input(message: impl Into<String>) -> NkError {
+    NkError::new(1001).with_message(message)
 }
 
-impl std::error::Error for FileError {}
-
-impl From<io::Error> for FileError {
-    fn from(err: io::Error) -> Self {
-        match err.kind() {
-            io::ErrorKind::NotFound => FileError::NotFound(err.to_string()),
-            io::ErrorKind::PermissionDenied => FileError::PermissionDenied,
-            _ => FileError::InvalidPath(err.to_string()),
-        }
-    }
+/// 1003 NOT_FOUND：目标不存在（原 `FileError::NotFound`）。
+#[must_use]
+pub fn not_found(message: impl Into<String>) -> NkError {
+    NkError::new(1003).with_message(message)
 }
 
-pub type Result<T> = std::result::Result<T, FileError>;
-
-// 导出 safe_resolve
-pub use crate::safe_path::safe_resolve;
+/// 2001 PERMISSION_DENIED：权限不足（原 `FileError::PermissionDenied`）。
+#[must_use]
+pub fn permission_denied() -> NkError {
+    NkError::new(2001)
+}
 
 #[cfg(test)]
 mod tests {
-    use crate::safe_resolve;
-    use std::path::Path;
+    use super::*;
 
     #[test]
-    fn test_safe_path_normal() {
-        let base = Path::new("/tmp/test");
-        std::fs::create_dir_all(base).unwrap();
-
-        // 创建测试文件
-        std::fs::write(base.join("file.txt"), "test").unwrap();
-
-        let result = safe_resolve(base, "file.txt");
-        assert!(result.is_ok(), "{:?}", result);
-    }
-
-    #[test]
-    fn test_safe_path_traversal() {
-        let base = Path::new("/tmp/test");
-
-        // 尝试穿越到 /etc
-        let result = safe_resolve(base, "../../etc/passwd");
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn test_safe_path_absolute() {
-        let base = Path::new("/tmp/test");
-
-        // 尝试使用绝对路径
-        let result = safe_resolve(base, "/etc/passwd");
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn test_safe_path_long() {
-        let base = Path::new("/tmp/test");
-
-        // 尝试超长路径
-        let long_path = "a".repeat(2048);
-        let result = safe_resolve(base, &long_path);
-        assert!(result.is_err());
+    fn test_error_codes_are_contractual() {
+        assert_eq!(path_escape("/etc/passwd").code, 1002);
+        assert_eq!(path_escape("/etc/passwd").name, "PATH_ESCAPE");
+        assert_eq!(invalid_input("坏路径").code, 1001);
+        assert_eq!(not_found("/x").code, 1003);
+        assert_eq!(permission_denied().code, 2001);
     }
 }
