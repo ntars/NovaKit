@@ -1,12 +1,12 @@
 {
-  "phase": "M5",
-  "card": "T-M5-02",
-  "status": "DONE",
+  "phase": "M7",
+  "card": "DONE",
+  "status": "ALL_CARDS_DONE",
   "gate": "green",
   "evidence": "docs/EVIDENCE.md",
-  "nextCard": "T-M5-03",
+  "nextCard": null,
   "openItems": [
-    "25 条契约命令尚未在 generate_handler! 注册（M5 之后逐卡补；发布用 check-ipc --strict 判红）",
+    "15 条契约命令尚未在 generate_handler! 注册（M5 之后逐卡补；发布用 check-ipc --strict 判红）",
     "18 条命令名不符合 cmd_<域>_<动作>（sys_picker/text_json/dev_calc 等），C1.x 统一，不新增不合规名",
     "file 域契约 params 与实现有出入：cmd_file_hash 只给 path（默认 blake3，sha256/md5 需扩参）；cmd_file_rename 契约无 token 字段，令牌走 rules.token/rules.preview；cmd_file_fixname 增了可选 confirm 参数",
     "docs/DOC-COUNTS.json 的 cards=61 与手册 v3 的 62 张不一致；firstBatchDone 字段未加 —— 待 YG 确认后一次性同步",
@@ -28,10 +28,11 @@
     "cmd_clipboard_clear 无参数，语义定为「清未钉住、留钉住」；契约若需全清要加 keepPinned/bool 参数",
     "app_data_dir 的目录创建用 std::fs::create_dir_all（SafeFs 无建目录接口），文件写入仍走 write_atomic",
     "手册 §6.7.4 锁定 7-Zip 24.09，但官方 macOS 发行版没有 24.09（7z2409-mac.tar.xz→404）；实际随包 25.01，NOTICE 与 licenses.json 都写 25.01",
-    "手册 §6.7.5 的构建参数 `--enable-shared=no` 不是 ffmpeg configure 的合法写法（会报 Unknown option）；实际用 `--disable-shared --enable-static`",
-    "ffmpeg x86_64 交叉编译带 `--disable-x86asm`（本机无 nasm），x86 侧汇编优化缺失，转码会慢一些；要补装 nasm 后重跑 scripts/fetch-binaries.sh",
+    "手册 §6.7.5 的构建参数 --enable-shared=no 不是 ffmpeg configure 的合法写法（会报 Unknown option）；实际用 --disable-shared --enable-static",
+    "ffmpeg x86_64 交叉编译带 --disable-x86asm（本机无 nasm），x86 侧汇编优化缺失，转码会慢一些；要补装 nasm 后重跑 scripts/fetch-binaries.sh",
     "裁决：打包后（current_exe 在 .app/Contents/MacOS/）只认 sidecar，缺了直接 3002，不回落 PATH —— 否则 Homebrew 的 ffmpeg 9.0.2 会顶替内嵌版，E-12 等于没做",
-    "视频播放交给系统播放器（open），暂停/进度/音量不可程序化控制，调这些返回 3003；要真嵌入得引 AVPlayer 或 mpv，属 T1 之外的加码"
+    "视频播放交给系统播放器（open），暂停/进度/音量不可程序化控制，调这些返回 3003；要真嵌入得引 AVPlayer 或 mpv，属 T1 之外的加码",
+    "parse_ffprobe_output（crates/novakit-media/src/info.rs:44）有 85 行，超过 check-size 60 行限制（T-M5-04 遗留）"
   ],
-  "updatedAt": "2026-12-01T08:29:00Z"
+  "updatedAt": "2026-12-02T15:18:00Z"
 }

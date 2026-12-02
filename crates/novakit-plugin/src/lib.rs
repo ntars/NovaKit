@@ -15,6 +15,9 @@ pub struct PluginManifest {
     pub version: String,
     pub description: String,
     pub author: String,
+    /// 插件声明的能力列表（空 = 无任何能力）。
+    #[serde(default)]
+    pub permissions: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -74,6 +77,7 @@ mod tests {
             version: "1.0.0".to_string(),
             description: "test plugin".to_string(),
             author: "test".to_string(),
+            permissions: Vec::new(),
         };
 
         let json = serde_json::to_string(&manifest).unwrap();
