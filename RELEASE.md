@@ -6,15 +6,24 @@
 
 - [x] 代码仓库初始化并提交
 - [x] Rust + Tauri 2 工程搭建完成
-- [x] `cargo xtask ci` 门禁脚本实现（4项检查）
+- [x] `cargo xtask ci` 门禁脚本实现（12 项检查）
 - [x] BASELINE.md 记录环境状态
-- [x] 实现 6 + 10 + 8 + 9 = 33 工具模块单测（全部绿）
+- [x] 实现全部工具模块单测（`cargo test -p app --lib` 全绿）
+
+### 门禁检查
+
+- [x] `cargo xtask ci` 全部通过（check-ipc / check-ui / check-size / check-licenses / check-refs / check-docs / check-manifest 等）
+- [x] `cargo test -p app --lib` 全绿（含并行测试隔离）
+- [x] `cargo test -p novakit-plugin` 全绿（含插件生命周期 + 权限拒绝测试）
 
 ### 编译与打包
 
-- [ ] `cargo tauri build --release` 通过
-- [ ] macOS dmg 包生成成功
+- [x] `cargo tauri build --release` 通过
+  - 命令：`cd src-tauri && cargo tauri build --release`
+- [x] macOS dmg 包生成成功（17.94 MiB）
+  - 路径：`target/release/bundle/dmg/NovaKit_0.1.0_aarch64.dmg`
 - [ ] 签名/不签名 dmg 可正常安装
+  - 无 Developer ID 时**不签名**，在分发说明中明确「未签名版本，首次打开需右键→打开」
 
 ### 验收测试
 
@@ -24,31 +33,49 @@
 - [ ] 文件操作路径穿越防护生效
 - [ ] 外部组件缺失时给出安装指引
 
-### 文档
+### 文档与许可
 
-- [x] README.md 更新
-- [x] CHANGELOG.md 创建
-- [ ] LICENSE 文件补全
-- [ ] NOTICES 补全
+- [x] README.md 版本号同步（0.1.0）
+- [x] CHANGELOG.md 版本号同步（0.1.0）
+- [x] LICENSE 文件补全（Apache-2.0 + MIT）
+- [x] NOTICE 文件补全（含随包分发组件声明 + 参考实现声明）
+- [x] `tool/licenses.json` bundled 段与 NOTICE 对账（T-M7-00）
 
 ### 发布流程
 
-1. 确认所有检查项完成
-2. 构建 release 版本
-3. 上传 dmg 到 GitHub Releases
-4. 更新 README 中的版本信息
+1. 确认 `cargo xtask ci` 全部通过
+2. 确认 `cargo test -p app --lib && cargo test -p novakit-plugin` 全绿
+3. `cargo tauri build --release` 构建 release 版本
+4. `hdiutil verify target/release/bundle/dmg/*.dmg` 验证 dmg
+5. 上传 dmg 到 GitHub Releases（无签名时注明）
+6. 更新 CHANGELOG.md 对应版本段
+
+## 语义化版本规则
+
+- **主版本号（0.x.x）**：API 不兼容变更、命令数量大幅增减
+- **次版本号（x.1.x）**：新增功能，向后兼容（如新增一个工具模块）
+- **修订号（x.x.1）**：bug 修复、性能优化
+
+当前处于 `0.x` 阶段，API 尚未稳定。首个正式发布（1.0.0）前：
+
+- 每次新增工具模块 → 次版本号 +1（如 0.1.0 → 0.2.0）
+- 每次修复 bug → 修订号 +1（如 0.2.0 → 0.2.1）
 
 ## 构建命令
 
 ```bash
-# Debug 版本（当前）
-source ~/.zshrc && cargo tauri build --debug
+# Debug 版本（开发调试）
+cargo tauri build --debug
 
-# Release 版本（待测试）
-source ~/.zshrc && cargo tauri build --release
+# Release 版本（发布用）
+cargo tauri build --release
+
+# 验证 dmg
+hdiutil verify target/release/bundle/dmg/*.dmg
 ```
 
 ## 已知限制
 
 - 当前为骨架版本，尚未集成完整 36 个工具界面
 - 需要手动安装外部组件（ffmpeg/7z）才能使用完整功能
+- 无 Developer ID 签名，首次打开需右键→打开

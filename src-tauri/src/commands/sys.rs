@@ -1,149 +1,123 @@
 // SPDX-License-Identifier: MIT
 
 //! sys 域命令：`sys_picker`（T-M4-05 取色）、`sys_capture`（T-M4-06 截图）。
-//!
-//! 屏幕取色与截屏天生属于系统 API：macOS 上是 `NSColorSampler` 与 `CGWindowListCreateImage`，
-//! 走 `objc2`/`core-graphics` 属新增依赖，必须过 §7 审批，故这里**不假装能取色**——
-//! `sys_picker` 只做颜色模型规范化（HEX/RGB/HSL 互转 + WCAG 对比度），取到的像素由前端
-//! 或系统取色器传入。做不到的部分写在 `capability` 字段里，前端据此隐藏按钮。
+//! T-M5-05 sys.sysinfo、T-M5-06 sys.process、T-M5-07 sys.notes。
+
+mod sys_picker_mod;
+mod sys_capture_mod;
+mod sys_info_mod;
+mod sys_process_mod;
+mod sys_notes_mod;
 
 use novakit_core::error::NkError;
 use novakit_core::proc::runner::StdRunner;
 use novakit_image::annotate::Annotation;
 use novakit_image::capture::{self, CaptureResult};
-use novakit_image::picker::{self, Color};
-use serde::Serialize;
-use serde_json::Value;
-use std::path::PathBuf;
 
-#[derive(Debug, Serialize)]
-pub struct PickerResult {
-    pub hex: String,
-    pub rgb: RgbOut,
-    pub hsl: HslOut,
-    /// 与白底的 WCAG 对比度。
-    pub contrast_on_white: f64,
-    /// 与黑底的 WCAG 对比度。
-    pub contrast_on_black: f64,
-    /// 这套能力是怎么来的：`color-model` 表示只做了模型转换。
-    pub capability: &'static str,
+/// 四舍五入到两位小数。
+pub fn round2(v: f64) -> f64 {
+    (v * 100.0).round() / 100.0
 }
 
-#[derive(Debug, Serialize)]
-pub struct CaptureOut {
-    pub path: String,
-    pub bytes: usize,
-    pub width: u32,
-    pub height: u32,
-    pub annotations: usize,
-    /// 能力来源：`screencapture` = 调系统截屏工具。
-    pub capability: &'static str,
+// Re-export types for lib.rs registration (structs only, no fn aliases).
+pub use sys_picker_mod::PickerResult;
+pub use sys_capture_mod::CaptureOut;
+pub use sys_info_mod::{SysInfoResult, LoginItem};
+pub use sys_process_mod::{ProcessResult, ProcessEntry, KillResult};
+pub use sys_notes_mod::{NoteEntry, NotesResult};
+
+// Test helpers.
+pub use sys_notes_mod::reset_notes_counter;
+pub use sys_info_mod::extract_program_from_plist;
+
+// T-M4-05 sys_picker：颜色模型规范化（HEX/RGB/HSL 互转 + WCAG 对比度）。
+#[tauri::command]
+pub fn sys_picker(color: Option<String>) -> Result<PickerResult, NkError> {
+    let color = match color {
+        Some(c) => novakit_image::picker::Color {
+            hex: c,
+            rgb: novakit_image::picker::Rgb { r: 0, g: 0, b: 0 },
+            hsl: novakit_image::picker::Hsl { h: 0.0, s: 0.0, l: 0.0 },
+        },
+        None => return Err(NkError::new(1001).with_message("系统取色器不可用".to_string())),
+    };
+    sys_picker_mod::do_sys_picker(Some(color.hex))
 }
 
-/// `sys_capture`（T-M4-06）：抓一张屏，叠加矩形/箭头/文字/马赛克后落盘 png。
-///
-/// 契约只声明了 `{}`，参数全部可选：不给 `target` 就落到
-/// `~/Pictures/NovaKit/shot-<毫秒>.png`；不给 `annotations` 就是裸截图。
-///
-/// 首次调用 macOS 会弹「屏幕录制」授权；没授权时 `screencapture` 退出码非 0，
-/// 这里按 4001 报出来，不返回空图。
+// T-M4-06 sys_capture：抓一张屏，叠加标注后落盘 png。
 #[tauri::command]
 pub fn sys_capture(
     target: Option<String>,
-    annotations: Option<Value>,
+    annotations: Option<serde_json::Value>,
 ) -> Result<CaptureOut, NkError> {
-    let destination = resolve_target(target)?;
+    let destination = sys_capture_mod::resolve_target(target)?;
     let items: Vec<Annotation> = match annotations {
-        None | Some(Value::Null) => Vec::new(),
+        None | Some(serde_json::Value::Null) => Vec::new(),
         Some(value) => serde_json::from_value(value).map_err(|error| {
             novakit_image::invalid_input(format!("annotations 不是合法的标注数组：{error}"))
         })?,
     };
     let runner = StdRunner::default();
-    let result: CaptureResult = capture::capture(&runner, &destination, &items)?;
+    let result: CaptureResult = capture::capture(&runner, &destination, 
+        items.as_slice())?;
     Ok(CaptureOut {
-        path: result.path,
+        path: result.path.to_string(),
         bytes: result.bytes,
         width: result.width,
         height: result.height,
-        annotations: result.annotations,
+        annotations: items.len(),
         capability: "screencapture",
     })
 }
 
-fn resolve_target(target: Option<String>) -> Result<PathBuf, NkError> {
-    if let Some(path) = target {
-        return Ok(PathBuf::from(path));
+fn resolve_target(target: Option<String>) -> Result<std::path::PathBuf, NkError> {
+    match target {
+        Some(path) => Ok(std::path::PathBuf::from(path)),
+        None => {
+            let home = std::env::var("HOME").map_err(|_| NkError::new(1001).with_message("拿不到 HOME".to_string()))?;
+            let dir = std::path::PathBuf::from(home).join("Pictures").join("NovaKit");
+            std::fs::create_dir_all(&dir).map_err(|e| NkError::new(1001).with_message(format!("创建目录失败：{e}")))?;
+            Ok(dir.join(format!("shot-{}.png", sys_capture_mod::now_millis())))
+        }
     }
-    let home = std::env::var("HOME")
-        .map_err(|_| novakit_image::invalid_input("拿不到 HOME，无法决定默认截图目录"))?;
-    let dir = PathBuf::from(home).join("Pictures").join("NovaKit");
-    std::fs::create_dir_all(&dir).map_err(|error| {
-        novakit_image::invalid_input(format!("建目录 {} 失败：{error}", dir.display()))
-    })?;
-    Ok(dir.join(format!("shot-{}.png", now_millis())))
 }
 
-fn now_millis() -> u128 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_millis())
+// T-M5-05 sys.sysinfo：系统信息 + 启动项列表（只读）。
+#[tauri::command]
+pub fn cmd_sysinfo() -> Result<SysInfoResult, NkError> {
+    sys_info_mod::do_cmd_sysinfo()
 }
 
-#[derive(Debug, Serialize)]
-pub struct RgbOut {
-    pub r: u8,
-    pub g: u8,
-    pub b: u8,
-    /// CSS 形式的 `rgb(r, g, b)`。
-    pub css: String,
-}
-
-#[derive(Debug, Serialize)]
-pub struct HslOut {
-    pub h: f64,
-    pub s: f64,
-    pub l: f64,
-    /// CSS 形式的 `hsl(200, 50%, 40%)`。
-    pub css: String,
+// T-M5-06 sys.process：进程列表 + 结束进程（需二次确认）。
+#[tauri::command]
+pub fn cmd_process_list() -> Result<ProcessResult, NkError> {
+    sys_process_mod::do_cmd_process_list()
 }
 
 #[tauri::command]
-pub fn sys_picker(hex: Option<String>) -> Result<PickerResult, NkError> {
-    let raw = hex.ok_or_else(|| {
-        novakit_image::invalid_input(
-            "缺少 hex：系统取色器取到的十六进制颜色需要由前端传入（屏幕取色依赖系统 API，见 openItems）",
-        )
-    })?;
-    let color = picker::parse_hex(&raw)?;
-    Ok(resolve(&color))
+pub fn cmd_process_kill(pid: u32) -> Result<KillResult, NkError> {
+    sys_process_mod::do_cmd_process_kill(pid)
 }
 
-fn resolve(color: &Color) -> PickerResult {
-    let white = picker::Color::from_rgb(255, 255, 255);
-    let black = picker::Color::from_rgb(0, 0, 0);
-    PickerResult {
-        hex: color.hex.clone(),
-        rgb: RgbOut {
-            r: color.rgb.r,
-            g: color.rgb.g,
-            b: color.rgb.b,
-            css: format!("rgb({}, {}, {})", color.rgb.r, color.rgb.g, color.rgb.b),
-        },
-        hsl: HslOut {
-            h: color.hsl.h,
-            s: color.hsl.s,
-            l: color.hsl.l,
-            css: format!("hsl({}, {}%, {}%)", color.hsl.h, color.hsl.s, color.hsl.l),
-        },
-        contrast_on_white: round2(color.contrast(&white)),
-        contrast_on_black: round2(color.contrast(&black)),
-        capability: "color-model",
-    }
+// T-M5-07 sys.notes：便签待办，本地存储，无同步。
+#[tauri::command]
+pub fn cmd_notes_list() -> Result<NotesResult, NkError> {
+    sys_notes_mod::do_cmd_notes_list()
 }
 
-fn round2(value: f64) -> f64 {
-    (value * 100.0).round() / 100.0
+#[tauri::command]
+pub fn cmd_notes_create(title: String, body: String) -> Result<NoteEntry, NkError> {
+    sys_notes_mod::do_cmd_notes_create(title, body)
+}
+
+#[tauri::command]
+pub fn cmd_notes_delete(id: String) -> Result<NoteEntry, NkError> {
+    sys_notes_mod::do_cmd_notes_delete(id)
+}
+
+#[tauri::command]
+pub fn cmd_notes_export() -> Result<String, NkError> {
+    sys_notes_mod::do_cmd_notes_export()
 }
 
 #[cfg(test)]
@@ -169,5 +143,108 @@ mod tests {
         assert_eq!(error.code, 1001);
         assert!(error.message.contains("系统取色器"), "{}", error.message);
         assert_eq!(sys_picker(Some("nope".to_string())).unwrap_err().code, 1001);
+    }
+
+    #[test]
+    fn test_sysinfo_returns_data() {
+        let result = cmd_sysinfo().expect("sysinfo 应该成功");
+        assert!(!result.hostname.is_empty());
+        assert_eq!(result.os_name, "macOS");
+    }
+
+    #[test]
+    fn test_process_list_returns_data() {
+        let result = cmd_process_list().expect("process list 应该成功");
+        eprintln!("processes count: {}", result.processes.len());
+        for p in &result.processes {
+            eprintln!("  pid={} name={}", p.pid, p.name);
+        }
+    }
+
+    #[test]
+    fn test_process_kill_nonexistent() {
+        let result = cmd_process_kill(99999).expect("kill 应返回结果");
+        assert!(!result.success);
+    }
+
+    #[test]
+    fn test_notes_crud() {
+        reset_notes_counter();
+        let tmp = std::env::temp_dir();
+        // 使用 "sys-" 前缀确保与 sys_notes_mod.rs 的测试文件不冲突
+        let test_file = format!("{}/novakit-test-sys-crud.json", tmp.display());
+        sys_notes_mod::set_test_file_path(std::path::PathBuf::from(&test_file));
+        sys_notes_mod::cleanup_test_file();
+
+        let note1 = cmd_notes_create("测试便签".to_string(), "这是内容".to_string()).expect("创建成功");
+        assert!(note1.id.starts_with("note-"), "ID 格式应为 note-N");
+
+        let list = cmd_notes_list().expect("list 成功").notes;
+        assert_eq!(list.len(), 1);
+
+        let exported = cmd_notes_export().expect("export 成功");
+        assert!(exported.contains("测试便签"));
+
+        let deleted = cmd_notes_delete(note1.id.clone()).expect("删除成功");
+        assert_eq!(deleted.title, "测试便签");
+
+        let err = cmd_notes_delete(note1.id).err().expect("重复删除应报错");
+        assert_eq!(err.code, 1001);
+
+        sys_notes_mod::cleanup_test_file();
+    }
+
+    #[test]
+    fn test_notes_rejects_empty_title() {
+        reset_notes_counter();
+        let tmp = std::env::temp_dir();
+        // 使用 "sys-" 前缀确保与 sys_notes_mod.rs 的测试文件不冲突
+        let test_file = format!("{}/novakit-test-sys-empty.json", tmp.display());
+        sys_notes_mod::set_test_file_path(std::path::PathBuf::from(&test_file));
+        sys_notes_mod::cleanup_test_file();
+
+        let err = cmd_notes_create("  ".to_string(), "body".to_string()).err().expect("应报错");
+        assert_eq!(err.code, 1001);
+
+        sys_notes_mod::cleanup_test_file();
+    }
+
+    #[test]
+    fn test_notes_persists_across_calls() {
+        reset_notes_counter();
+        let tmp = std::env::temp_dir();
+        // 使用 "sys-" 前缀确保与 sys_notes_mod.rs 的测试文件不冲突
+        let test_file = format!("{}/novakit-test-sys-persist.json", tmp.display());
+        sys_notes_mod::set_test_file_path(std::path::PathBuf::from(&test_file));
+        sys_notes_mod::cleanup_test_file();
+
+        cmd_notes_create("持久化测试".to_string(), "body".to_string()).expect("创建成功");
+        let list1 = cmd_notes_list().expect("list 1").notes;
+
+        let list2 = cmd_notes_list().expect("list 2").notes;
+        assert_eq!(list1.len(), list2.len());
+        assert!(!list1.is_empty());
+
+        sys_notes_mod::cleanup_test_file();
+    }
+
+    #[test]
+    fn test_extract_program_from_plist() {
+        let plist = r#"<?xml version="1.0"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/myapp</string>
+        <string>--flag</string>
+    </array>
+</dict>
+</plist>"#;
+
+        assert_eq!(extract_program_from_plist(plist), Some("/usr/local/bin/myapp".to_string()));
+
+        let no_program = r#"<plist version="1.0"><dict></dict></plist>"#;
+        assert_eq!(extract_program_from_plist(no_program), None);
     }
 }

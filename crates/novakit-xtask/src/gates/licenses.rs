@@ -81,6 +81,7 @@ fn check_headers(root: &Path, files: &[std::path::PathBuf]) -> Vec<String> {
 /// 随包分发的第三方可执行组件必须逐项登记（手册 §6.7.5 / T-M5-01 第 ⑥ 条）。
 ///
 /// 四项硬要求：条目数固定为 2、字段齐全、许可证在白名单、许可证全文随包存在且不是空壳。
+/// 第五项：每个 bundled 组件的名称必须在 NOTICE 文件中出现（§6.7 / T-M7-00）。
 fn check_bundled(root: &Path) -> Result<usize> {
     const REQUIRED: usize = 2;
     let text = std::fs::read_to_string(root.join("tool/licenses.json"))?;
@@ -96,6 +97,27 @@ fn check_bundled(root: &Path) -> Result<usize> {
             bundled.len()
         );
     }
+    // T-M7-00 第 ④ 条：检查 NOTICE 中是否登记了所有 bundled 组件
+    let notice_text = std::fs::read_to_string(root.join("NOTICE"))?;
+    let mut problems = Vec::new();
+    for item in bundled {
+        if let Some(name) = item.get("name").and_then(|v| v.as_str()) {
+            // 匹配 NOTICE 中的组件名（支持中英文）：ffmpeg/FFmpeg、7-Zip/7z
+            let notice_lower = notice_text.to_lowercase();
+            let name_lower = name.to_lowercase();
+            // 检查组件名是否出现在 NOTICE 中（不区分大小写）
+            if !notice_lower.contains(&name_lower) {
+                problems.push(format!("bundled 组件 {name} 未在 NOTICE 中登记"));
+            }
+        }
+    }
+    if !problems.is_empty() {
+        bail!(
+            "NOTICE 对账失败（T-M7-00）：\n  {}",
+            problems.join("\n  ")
+        );
+    }
+
     let mut problems = Vec::new();
     for item in bundled {
         problems.extend(bundled_problems(root, item, &allowed));
