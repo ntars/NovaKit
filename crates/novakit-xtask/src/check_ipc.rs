@@ -198,20 +198,24 @@ fn fn_name(line: &str) -> Option<String> {
 fn registered_commands(root: &Path) -> Result<BTreeSet<String>> {
     let lib = root.join("src-tauri/src/lib.rs");
     let mut out = BTreeSet::new();
-    let Ok(text) = std::fs::read_to_string(&lib) else {
-        return Ok(out);
-    };
-    let Some(start) = text.find("generate_handler!") else {
-        return Ok(out);
-    };
-    let rest = &text[start..];
-    let Some(open) = rest.find('[') else {
-        return Ok(out);
-    };
-    let Some(close) = rest[open..].find(']') else {
-        return Ok(out);
-    };
-    let inner = &rest[open + 1..open + close];
+    let Ok(text) = std::fs::read_to_string(&lib) else { return Ok(out); };
+
+    // 查找 generate_handler! 所在行索引，避免注释假命中。
+    let handler_idx = text.lines().position(|l| l.contains("generate_handler!") && l.contains('['));
+    let handler_idx = match handler_idx { Some(i) => i, None => return Ok(out) };
+
+    // 多行提取：从 handler 所在行开始，收集 [ 到匹配 ] 之间的字符。
+    let mut depth = 0i32;
+    let mut collected: Vec<char> = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        if i < handler_idx { continue; }
+        for c in line.chars() {
+            match c { '[' => depth += 1, ']' if depth > 0 => { depth -= 1; break; }, _ => { if depth > 0 { collected.push(c); } } }
+        }
+        if depth == 0 { break; }
+    }
+
+    let inner: String = collected.into_iter().collect();
     for token in inner.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == ':')) {
         let name = token.rsplit("::").next().unwrap_or("");
         if !name.is_empty() && name != "tauri" && name != "generate_handler" {

@@ -10,13 +10,13 @@ export type IpcCommandName =
   | "cmd_tool_run"
   | "cmd_job_start"
   | "cmd_job_cancel"
-  | "cmd_ping"
+  | "cmd_sys_ping"
   | "cmd_settings_get"
   | "cmd_settings_set"
-  | "cmd_about"
+  | "cmd_sys_about"
   | "cmd_components_list"
   | "cmd_diag_export"
-  | "cmd_sysinfo"
+  | "cmd_sys_info"
   | "cmd_process_list"
   | "cmd_process_kill"
   | "cmd_clipboard_history"
@@ -43,22 +43,22 @@ export type IpcCommandName =
   | "cmd_image_batch"
   | "sys_picker"
   | "sys_capture"
-  | "text_editor"
-  | "text_markdown"
-  | "text_textkit"
-  | "pdf_view"
-  | "text_json"
-  | "text_codec"
-  | "media_player"
-  | "media_transcode"
-  | "media_info"
-  | "text_regex"
-  | "text_timestamp"
-  | "text_qr"
-  | "text_color"
-  | "dev_http"
-  | "dev_calc"
-  | "dev_password"
+  | "cmd_text_editor"
+  | "cmd_text_markdown"
+  | "cmd_text_textkit"
+  | "cmd_pdf_view"
+  | "cmd_text_json"
+  | "cmd_text_codec"
+  | "cmd_media_player"
+  | "cmd_media_transcode"
+  | "cmd_media_info"
+  | "cmd_text_regex"
+  | "cmd_text_timestamp"
+  | "cmd_text_qr"
+  | "cmd_text_color"
+  | "cmd_dev_http"
+  | "cmd_dev_calc"
+  | "cmd_dev_password"
 ;
 
 /** 每条命令的参数表；无参数命令为 Record<string, never> */
@@ -66,13 +66,13 @@ export interface IpcParamsMap {
   "cmd_tool_run": { "input": "object"; "toolId": "string" };
   "cmd_job_start": { "spec": "object"; "toolId": "string" };
   "cmd_job_cancel": { "jobId": "string" };
-  "cmd_ping": Record<string, never>;
+  "cmd_sys_ping": Record<string, never>;
   "cmd_settings_get": Record<string, never>;
   "cmd_settings_set": { "settings": "object" };
-  "cmd_about": Record<string, never>;
+  "cmd_sys_about": Record<string, never>;
   "cmd_components_list": Record<string, never>;
   "cmd_diag_export": Record<string, never>;
-  "cmd_sysinfo": Record<string, never>;
+  "cmd_sys_info": Record<string, never>;
   "cmd_process_list": Record<string, never>;
   "cmd_process_kill": { "pid": "number" };
   "cmd_clipboard_history": Record<string, never>;
@@ -99,22 +99,22 @@ export interface IpcParamsMap {
   "cmd_image_batch": { "files": "array"; "ops": "object" };
   "sys_picker": Record<string, never>;
   "sys_capture": Record<string, never>;
-  "text_editor": { "path": "string" };
-  "text_markdown": { "path": "string" };
-  "text_textkit": { "input": "string" };
-  "pdf_view": { "path": "string" };
-  "text_json": { "input": "string" };
-  "text_codec": { "input": "string" };
-  "media_player": { "path": "string" };
-  "media_transcode": { "path": "string" };
-  "media_info": { "path": "string" };
-  "text_regex": { "input": "string" };
-  "text_timestamp": { "timestamp": "number" };
-  "text_qr": { "input": "string" };
-  "text_color": { "input": "string" };
-  "dev_http": { "method": "string"; "url": "string" };
-  "dev_calc": { "expression": "string" };
-  "dev_password": Record<string, never>;
+  "cmd_text_editor": { "path": "string" };
+  "cmd_text_markdown": { "path": "string" };
+  "cmd_text_textkit": { "input": "string" };
+  "cmd_pdf_view": { "path": "string" };
+  "cmd_text_json": { "input": "string" };
+  "cmd_text_codec": { "input": "string" };
+  "cmd_media_player": { "path": "string" };
+  "cmd_media_transcode": { "path": "string" };
+  "cmd_media_info": { "path": "string" };
+  "cmd_text_regex": { "input": "string" };
+  "cmd_text_timestamp": { "timestamp": "number" };
+  "cmd_text_qr": { "input": "string" };
+  "cmd_text_color": { "input": "string" };
+  "cmd_dev_http": { "method": "string"; "url": "string" };
+  "cmd_dev_calc": { "expression": "string" };
+  "cmd_dev_password": Record<string, never>;
 }
 
 /** 每条命令的返回类型名（结构体在 Rust 侧定义，TS 具体化见 C1.5 的 app/ipc.ts） */
@@ -122,13 +122,13 @@ export interface IpcReturnsMap {
   "cmd_tool_run": "ToolResult";
   "cmd_job_start": "JobResult";
   "cmd_job_cancel": "CancelResult";
-  "cmd_ping": "PingResult";
+  "cmd_sys_ping": "PingResult";
   "cmd_settings_get": "SettingsResult";
   "cmd_settings_set": "SettingsResult";
-  "cmd_about": "AboutResult";
+  "cmd_sys_about": "AboutResult";
   "cmd_components_list": "ComponentsResult";
   "cmd_diag_export": "DiagResult";
-  "cmd_sysinfo": "SysInfoResult";
+  "cmd_sys_info": "SysInfoResult";
   "cmd_process_list": "ProcessResult";
   "cmd_process_kill": "KillResult";
   "cmd_clipboard_history": "ClipboardResult";
@@ -155,22 +155,22 @@ export interface IpcReturnsMap {
   "cmd_image_batch": "BatchResult";
   "sys_picker": "PickerResult";
   "sys_capture": "CaptureResult";
-  "text_editor": "EditorResult";
-  "text_markdown": "MarkdownResult";
-  "text_textkit": "TextKitResult";
-  "pdf_view": "PdfResult";
-  "text_json": "JsonResult";
-  "text_codec": "CodecResult";
-  "media_player": "PlayerResult";
-  "media_transcode": "TranscodeResult";
-  "media_info": "MediaInfoResult";
-  "text_regex": "RegexResult";
-  "text_timestamp": "TimestampResult";
-  "text_qr": "QrResult";
-  "text_color": "ColorResult";
-  "dev_http": "HttpResult";
-  "dev_calc": "CalcResult";
-  "dev_password": "PasswordResult";
+  "cmd_text_editor": "EditorResult";
+  "cmd_text_markdown": "MarkdownResult";
+  "cmd_text_textkit": "TextKitResult";
+  "cmd_pdf_view": "PdfResult";
+  "cmd_text_json": "JsonResult";
+  "cmd_text_codec": "CodecResult";
+  "cmd_media_player": "PlayerResult";
+  "cmd_media_transcode": "TranscodeResult";
+  "cmd_media_info": "MediaInfoResult";
+  "cmd_text_regex": "RegexResult";
+  "cmd_text_timestamp": "TimestampResult";
+  "cmd_text_qr": "QrResult";
+  "cmd_text_color": "ColorResult";
+  "cmd_dev_http": "HttpResult";
+  "cmd_dev_calc": "CalcResult";
+  "cmd_dev_password": "PasswordResult";
 }
 
 export interface IpcCommandSpec {
@@ -183,13 +183,13 @@ export const IPC_COMMANDS: readonly IpcCommandSpec[] = [
   { name: "cmd_tool_run", params: { "input": "object", "toolId": "string" }, returns: "ToolResult" },
   { name: "cmd_job_start", params: { "spec": "object", "toolId": "string" }, returns: "JobResult" },
   { name: "cmd_job_cancel", params: { "jobId": "string" }, returns: "CancelResult" },
-  { name: "cmd_ping", params: {}, returns: "PingResult" },
+  { name: "cmd_sys_ping", params: {}, returns: "PingResult" },
   { name: "cmd_settings_get", params: {}, returns: "SettingsResult" },
   { name: "cmd_settings_set", params: { "settings": "object" }, returns: "SettingsResult" },
-  { name: "cmd_about", params: {}, returns: "AboutResult" },
+  { name: "cmd_sys_about", params: {}, returns: "AboutResult" },
   { name: "cmd_components_list", params: {}, returns: "ComponentsResult" },
   { name: "cmd_diag_export", params: {}, returns: "DiagResult" },
-  { name: "cmd_sysinfo", params: {}, returns: "SysInfoResult" },
+  { name: "cmd_sys_info", params: {}, returns: "SysInfoResult" },
   { name: "cmd_process_list", params: {}, returns: "ProcessResult" },
   { name: "cmd_process_kill", params: { "pid": "number" }, returns: "KillResult" },
   { name: "cmd_clipboard_history", params: {}, returns: "ClipboardResult" },
@@ -216,22 +216,22 @@ export const IPC_COMMANDS: readonly IpcCommandSpec[] = [
   { name: "cmd_image_batch", params: { "files": "array", "ops": "object" }, returns: "BatchResult" },
   { name: "sys_picker", params: {}, returns: "PickerResult" },
   { name: "sys_capture", params: {}, returns: "CaptureResult" },
-  { name: "text_editor", params: { "path": "string" }, returns: "EditorResult" },
-  { name: "text_markdown", params: { "path": "string" }, returns: "MarkdownResult" },
-  { name: "text_textkit", params: { "input": "string" }, returns: "TextKitResult" },
-  { name: "pdf_view", params: { "path": "string" }, returns: "PdfResult" },
-  { name: "text_json", params: { "input": "string" }, returns: "JsonResult" },
-  { name: "text_codec", params: { "input": "string" }, returns: "CodecResult" },
-  { name: "media_player", params: { "path": "string" }, returns: "PlayerResult" },
-  { name: "media_transcode", params: { "path": "string" }, returns: "TranscodeResult" },
-  { name: "media_info", params: { "path": "string" }, returns: "MediaInfoResult" },
-  { name: "text_regex", params: { "input": "string" }, returns: "RegexResult" },
-  { name: "text_timestamp", params: { "timestamp": "number" }, returns: "TimestampResult" },
-  { name: "text_qr", params: { "input": "string" }, returns: "QrResult" },
-  { name: "text_color", params: { "input": "string" }, returns: "ColorResult" },
-  { name: "dev_http", params: { "method": "string", "url": "string" }, returns: "HttpResult" },
-  { name: "dev_calc", params: { "expression": "string" }, returns: "CalcResult" },
-  { name: "dev_password", params: {}, returns: "PasswordResult" },
+  { name: "cmd_text_editor", params: { "path": "string" }, returns: "EditorResult" },
+  { name: "cmd_text_markdown", params: { "path": "string" }, returns: "MarkdownResult" },
+  { name: "cmd_text_textkit", params: { "input": "string" }, returns: "TextKitResult" },
+  { name: "cmd_pdf_view", params: { "path": "string" }, returns: "PdfResult" },
+  { name: "cmd_text_json", params: { "input": "string" }, returns: "JsonResult" },
+  { name: "cmd_text_codec", params: { "input": "string" }, returns: "CodecResult" },
+  { name: "cmd_media_player", params: { "path": "string" }, returns: "PlayerResult" },
+  { name: "cmd_media_transcode", params: { "path": "string" }, returns: "TranscodeResult" },
+  { name: "cmd_media_info", params: { "path": "string" }, returns: "MediaInfoResult" },
+  { name: "cmd_text_regex", params: { "input": "string" }, returns: "RegexResult" },
+  { name: "cmd_text_timestamp", params: { "timestamp": "number" }, returns: "TimestampResult" },
+  { name: "cmd_text_qr", params: { "input": "string" }, returns: "QrResult" },
+  { name: "cmd_text_color", params: { "input": "string" }, returns: "ColorResult" },
+  { name: "cmd_dev_http", params: { "method": "string", "url": "string" }, returns: "HttpResult" },
+  { name: "cmd_dev_calc", params: { "expression": "string" }, returns: "CalcResult" },
+  { name: "cmd_dev_password", params: {}, returns: "PasswordResult" },
 ];
 
 export const IPC_COMMAND_COUNT = 52;

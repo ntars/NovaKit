@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! `cmd_ping`：最小连通性探针。前端启动后第一件事就是调它，用来确认 IPC 桥活着。
+//! `cmd_sys_ping`：最小连通性探针。前端启动后第一件事就是调它，用来确认 IPC 桥活着。
 
 use serde::Serialize;
 use std::time::Instant;
@@ -18,7 +18,7 @@ pub struct PingResult {
 }
 
 #[tauri::command]
-pub fn cmd_ping() -> PingResult {
+pub fn cmd_sys_ping() -> PingResult {
     let start = START.get_or_init(Instant::now);
     PingResult {
         ok: true,

@@ -22,12 +22,14 @@ pub fn round2(v: f64) -> f64 {
 // Re-export types for lib.rs registration (structs only, no fn aliases).
 pub use sys_picker_mod::PickerResult;
 pub use sys_capture_mod::CaptureOut;
-pub use sys_info_mod::{SysInfoResult, LoginItem};
-pub use sys_process_mod::{ProcessResult, ProcessEntry, KillResult};
+pub use sys_info_mod::{SysInfoResult};
+pub use sys_process_mod::{ProcessResult, KillResult};
 pub use sys_notes_mod::{NoteEntry, NotesResult};
 
-// Test helpers.
+// Test helpers (only used in #[cfg(test)] blocks).
+#[cfg(test)]
 pub use sys_notes_mod::reset_notes_counter;
+#[cfg(test)]
 pub use sys_info_mod::extract_program_from_plist;
 
 // T-M4-05 sys_picker：颜色模型规范化（HEX/RGB/HSL 互转 + WCAG 对比度）。
@@ -70,21 +72,9 @@ pub fn sys_capture(
     })
 }
 
-fn resolve_target(target: Option<String>) -> Result<std::path::PathBuf, NkError> {
-    match target {
-        Some(path) => Ok(std::path::PathBuf::from(path)),
-        None => {
-            let home = std::env::var("HOME").map_err(|_| NkError::new(1001).with_message("拿不到 HOME".to_string()))?;
-            let dir = std::path::PathBuf::from(home).join("Pictures").join("NovaKit");
-            std::fs::create_dir_all(&dir).map_err(|e| NkError::new(1001).with_message(format!("创建目录失败：{e}")))?;
-            Ok(dir.join(format!("shot-{}.png", sys_capture_mod::now_millis())))
-        }
-    }
-}
-
 // T-M5-05 sys.sysinfo：系统信息 + 启动项列表（只读）。
 #[tauri::command]
-pub fn cmd_sysinfo() -> Result<SysInfoResult, NkError> {
+pub fn cmd_sys_info() -> Result<SysInfoResult, NkError> {
     sys_info_mod::do_cmd_sysinfo()
 }
 
@@ -147,7 +137,7 @@ mod tests {
 
     #[test]
     fn test_sysinfo_returns_data() {
-        let result = cmd_sysinfo().expect("sysinfo 应该成功");
+        let result = cmd_sys_info().expect("sysinfo 应该成功");
         assert!(!result.hostname.is_empty());
         assert_eq!(result.os_name, "macOS");
     }

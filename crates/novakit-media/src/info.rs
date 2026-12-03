@@ -4,10 +4,9 @@
 //!
 //! 硬规则：只认随包 ffprobe（`component::locate`），找不到就 3002，不猜用户装了什么。
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::Duration;
 
-use novakit_core::error::NkError;
 use novakit_core::proc::runner::{Runner, StdRunner};
 use serde::{Deserialize, Serialize};
 
@@ -42,81 +41,8 @@ pub struct MediaInfoResult {
 
 /// 解析 ffprobe key=value 输出，提取媒体信息。
 fn parse_ffprobe_output(output: &str) -> Result<MediaInfoResult> {
-    let mut duration_secs: f64 = 0.0;
-    let mut bit_rate: u64 = 0u64;
-
-    // 当前正在解析的流信息
-    let mut cur_codec_name: Option<String> = None;
-    let mut cur_type: Option<String> = None;
-    let mut cur_width: Option<u32> = None;
-    let mut cur_height: Option<u32> = None;
-    let mut cur_sample_rate: Option<u32> = None;
-    let mut cur_channels: Option<u32> = None;
-
-    let mut video_streams: Vec<VideoStream> = Vec::new();
-    let mut audio_streams: Vec<AudioStream> = Vec::new();
-
-    for line in output.lines() {
-        // 处理 section 头/尾
-        if line == "[STREAM]" {
-            // 保存前一个流（如果有）
-            save_stream(&mut video_streams, &mut audio_streams,
-                cur_codec_name.take(), cur_type.take(),
-                cur_width.take(), cur_height.take(),
-                cur_sample_rate.take(), cur_channels.take());
-            continue;
-        }
-        if line == "[/STREAM]" || line == "[FORMAT]" {
-            // 保存当前流（如果有）
-            save_stream(&mut video_streams, &mut audio_streams,
-                cur_codec_name.take(), cur_type.take(),
-                cur_width.take(), cur_height.take(),
-                cur_sample_rate.take(), cur_channels.take());
-            continue;
-        }
-
-        let Some((key, value)) = line.split_once('=') else { continue };
-
-        match key {
-            "duration" => {
-                if let Ok(d) = value.parse::<f64>() {
-                    duration_secs = d;
-                }
-            }
-            "bit_rate" => {
-                if let Ok(b) = value.parse::<u64>() {
-                    bit_rate = b;
-                }
-            }
-            "codec_name" => {
-                cur_codec_name = Some(value.to_string());
-            }
-            "codec_type" => {
-                cur_type = Some(value.to_string());
-            }
-            "width" => {
-                if let Ok(w) = value.parse::<u32>() {
-                    cur_width = Some(w);
-                }
-            }
-            "height" => {
-                if let Ok(h) = value.parse::<u32>() {
-                    cur_height = Some(h);
-                }
-            }
-            "sample_rate" => {
-                if let Ok(s) = value.parse::<u32>() {
-                    cur_sample_rate = Some(s);
-                }
-            }
-            "channels" => {
-                if let Ok(c) = value.parse::<u32>() {
-                    cur_channels = Some(c);
-                }
-            }
-            _ => {}
-        }
-    }
+    let (duration_secs, bit_rate) = parse_format_section(output);
+    let (video_streams, audio_streams) = parse_stream_blocks(output);
 
     Ok(MediaInfoResult {
         path: String::new(), // 由调用者填充
@@ -125,6 +51,66 @@ fn parse_ffprobe_output(output: &str) -> Result<MediaInfoResult> {
         video_streams,
         audio_streams,
     })
+}
+
+/// 从 FORMAT section 提取 duration 和 bit_rate。
+fn parse_format_section(output: &str) -> (f64, u64) {
+    let mut duration_secs: f64 = 0.0;
+    let mut bit_rate: u64 = 0u64;
+
+    for line in output.lines() {
+        if line.starts_with("duration=") {
+            if let Ok(d) = line.trim_start_matches("duration=").parse::<f64>() {
+                duration_secs = d;
+            }
+        } else if line.starts_with("bit_rate=") {
+            if let Ok(b) = line.trim_start_matches("bit_rate=").parse::<u64>() {
+                bit_rate = b;
+            }
+        }
+    }
+
+    (duration_secs, bit_rate)
+}
+
+/// 解析所有 [STREAM]...[/STREAM] 块，返回视频/音频流列表。
+fn parse_stream_blocks(output: &str) -> (Vec<VideoStream>, Vec<AudioStream>) {
+    let mut video_streams: Vec<VideoStream> = Vec::new();
+    let mut audio_streams: Vec<AudioStream> = Vec::new();
+
+    // 按 [STREAM] 分割，跳过第一个（FORMAT 之前的空块）
+    let blocks: Vec<&str> = output.split("[STREAM]").skip(1).collect();
+
+    for block in blocks {
+        let end = block.find("[/STREAM]").unwrap_or(block.len());
+        let stream_text = &block[..end];
+
+        let mut codec_name: Option<String> = None;
+        let mut codec_type: Option<String> = None;
+        let mut width: Option<u32> = None;
+        let mut height: Option<u32> = None;
+        let mut sample_rate: Option<u32> = None;
+        let mut channels: Option<u32> = None;
+
+        for line in stream_text.lines() {
+            let Some((key, value)) = line.split_once('=') else { continue };
+
+            match key {
+                "codec_name" => codec_name = Some(value.to_string()),
+                "codec_type" => codec_type = Some(value.to_string()),
+                "width" => { if let Ok(w) = value.parse::<u32>() { width = Some(w); } }
+                "height" => { if let Ok(h) = value.parse::<u32>() { height = Some(h); } }
+                "sample_rate" => { if let Ok(s) = value.parse::<u32>() { sample_rate = Some(s); } }
+                "channels" => { if let Ok(c) = value.parse::<u32>() { channels = Some(c); } }
+                _ => {}
+            }
+        }
+
+        save_stream(&mut video_streams, &mut audio_streams,
+            codec_name, codec_type, width, height, sample_rate, channels);
+    }
+
+    (video_streams, audio_streams)
 }
 
 /// 保存当前流到对应列表。
@@ -184,6 +170,7 @@ pub fn media_info(path: &Path) -> Result<MediaInfoResult> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     #[test]
     fn test_parse_ffprobe_output() {
