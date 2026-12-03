@@ -6,7 +6,7 @@
 
 **Topics**: `clipboard` `cross-platform` `desktop-app` `developer-tools` `file-manager` `file-tools` `hash` `image-tools` `json` `local-first` `macos` `no-account` `offline` `privacy` `rust` `screenshot` `tauri` `toolkit` `windows` `zero-telemetry`
 
-![Status](https://img.shields.io/badge/status-scaffold-yellow?style=flat-square)
+![Status](https://img.shields.io/badge/status-M7%20ALL_CARDS_DONE-blue?style=flat-square)
 ![Rust](https://img.shields.io/badge/rust-2024%20edition-b7410e?style=flat-square&logo=rust&logoColor=white)
 ![Tauri](https://img.shields.io/badge/tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-blue?style=flat-square)](./LICENSE)
@@ -19,7 +19,7 @@ A suite of offline, account-free, network-free desktop utilities: unzip, image v
 
 | Item | Value |
 |---|---|
-| Version | `0.0.1`, scaffold stage |
+| Version | `0.1.0` (M7 / ALL_CARDS_DONE) |
 | Maintenance | Active, single maintainer |
 | Default branch | `main` |
 | Licence | Apache-2.0 (code) + MIT (docs and contracts) |
@@ -52,7 +52,7 @@ On a new computer you end up installing ten separate apps — each with ads, an 
 
 **Core idea**: start from "what will I actually do in week one", then map those actions to 36 tools in four tiers — pure logic, system capability, external component, and process plugin. Each tier has its own implementation and acceptance method instead of growing into an all-in-one suite.
 
-> This repository is at **scaffold stage**: the Tauri 2 project and the tool list are set, while business code is still being built. This README describes the target shape and the engineering constraints already in place; unimplemented capabilities are explicitly labeled below.
+> This repository is at **M7 / ALL_CARDS_DONE**: M1–M7 cards are complete, `cargo xtask ci` is 12/12 green and 89 tests pass. `docs/STATE.json` still lists 35 openItems; unsettled capabilities and manual steps are labelled below.
 
 **When it fits**
 
@@ -80,13 +80,13 @@ On a new computer you end up installing ten separate apps — each with ads, an 
 
 | Limit | Scope | Workaround |
 | --- | --- | --- |
-| Still at scaffold stage | No usable tools yet | Watch the roadmap; not for daily use |
+| 35 openItems remain | Contract-command registration, command naming, partial image/clipboard features, real-device notes | Track `docs/STATE.json` item by item |
 | Depends on external components | Archive and transcoding tools need 7z / ffmpeg | Detected at launch with install guidance |
 | Not cross-platform yet | macOS first | Windows / Linux to follow |
 
 ## 3. Core Features
 
-The target 36 tools, organized in four tiers. The list below is a plan; **none of it is implemented at scaffold stage**:
+The 36 tools are organised in four tiers. M1–M7 cards have landed; some capabilities are still minimal implementations, with unsettled items listed in §15.
 
 - **Files**: batch rename, duplicate finder, hash check, split/merge, disk usage, filename search, filename encoding repair, archive/unarchive, archive preview.
 - **Images**: viewer, format conversion, compression, batch processing, color picker, screenshot annotation.
