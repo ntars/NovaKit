@@ -6,7 +6,7 @@
 
 **话题标签**：`clipboard` `cross-platform` `desktop-app` `developer-tools` `file-manager` `file-tools` `hash` `image-tools` `json` `local-first` `macos` `no-account` `offline` `privacy` `rust` `screenshot` `tauri` `toolkit` `windows` `zero-telemetry`
 
-![Status](https://img.shields.io/badge/status-骨架阶段-yellow?style=flat-square)
+![Status](https://img.shields.io/badge/status-M7%20ALL_CARDS_DONE-blue?style=flat-square)
 ![Rust](https://img.shields.io/badge/rust-2024%20edition-b7410e?style=flat-square&logo=rust&logoColor=white)
 ![Tauri](https://img.shields.io/badge/tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-blue?style=flat-square)](./LICENSE)
@@ -19,7 +19,7 @@
 
 | 项 | 值 |
 |---|---|
-| 当前版本 | `0.1.0` 骨架阶段 |
+| 当前版本 | `0.1.0`（M7 / ALL_CARDS_DONE） |
 | 维护状态 | 活跃开发，单人项目 |
 | 默认分支 | `main` |
 | 许可 | Apache-2.0（代码）+ MIT（文档与契约） |
@@ -52,7 +52,7 @@ NovaKit 是「新电脑装好之后第一件事」的那个文件夹：解压、
 
 **核心思路**：以「装完系统第一周会用到什么」反推工具清单，把 36 个工具分成四层——纯逻辑、系统能力、外部组件、进程插件——每一层对应不同的实现与验收方式，而不是把它们做成一个不断膨胀的「全能软件」。
 
-> 当前仓库处于**骨架阶段**：Tauri 2 工程与工具清单已确定，业务代码尚在搭建。README 描述的是目标形态与已落地的工程约束，未实现的能力在下文明确标注。
+> 当前仓库处于 **M7 / ALL_CARDS_DONE**：M1–M7 卡片完成，`cargo xtask ci` 12/12 全绿，89 条测试通过；Rust 17347 行、前端 TypeScript 937 行。`docs/STATE.json` 仍列 35 条 openItems，未收口项与人工环节在下文明确标注。
 
 **适用场景**
 
@@ -80,13 +80,13 @@ NovaKit 是「新电脑装好之后第一件事」的那个文件夹：解压、
 
 | 局限 | 影响范围 | 临时规避方式 |
 | --- | --- | --- |
-| 仍处骨架阶段 | 尚无可用工具 | 关注路线图，暂不作为日常工具 |
+| 35 条 openItems 未收口 | 契约命令注册、命令名规范、图像/剪贴板部分能力、真机手记等 | 按 `docs/STATE.json` 逐条处理 |
 | 依赖外部组件 | 压缩、转码类工具需 7z / ffmpeg | 启动时检测并给出安装指引 |
 | 平台未全覆盖 | 首发聚焦 macOS | Windows / Linux 后续跟进 |
 
 ## 三、核心功能
 
-目标形态下的 36 个工具，按四层组织。以下为规划清单，**均未在骨架阶段实现**：
+36 个工具按四层组织，M1–M7 卡片均已落地；部分能力仍为最小实现，未收口项见 §15。
 
 - **文件类**：批量重命名、重复文件查找、哈希校验、文件分割合并、磁盘空间分析、文件名搜索、编码修复、解压压缩、压缩包预览。
 - **图片类**：图片查看、格式转换、图片压缩、批量处理、屏幕取色、截图标注。
@@ -142,7 +142,7 @@ NovaKit 是「新电脑装好之后第一件事」的那个文件夹：解压、
 | --- | --- | --- | --- |
 | 运行时 | Rust | edition 2024 | 核心逻辑与系统能力 |
 | 桌面外壳 | Tauri | 2.x | 窗口、打包与 IPC |
-| 前端 | TypeScript + React | 规划中 | 界面渲染，仅经 `invoke()` 调用 |
+| 前端 | TypeScript + React | 已接入 | 界面渲染，仅经 `invoke()` 调用 |
 | 存储 | SQLite / `settings.json` | 本地 | 配置与本地数据 |
 | 外部组件（可选） | 7-Zip / ffmpeg | 按需 | 压缩与音视频转码 |
 
@@ -170,11 +170,11 @@ cargo run
 Hello, world!
 ```
 
-当前为骨架工程，尚未提供安装包。升级：`git pull`。卸载：删除目录。
+当前为 M7 工程状态，尚无正式安装包。升级：`git pull`。卸载：删除目录。
 
 ## 八、快速开始
 
-最小可运行示例（当前骨架）：
+最小验证命令：
 
 ```bash
 cd NovaKit
@@ -187,7 +187,7 @@ cargo run
 Hello, world!
 ```
 
-接入 Tauri 开发模式（需先补齐前端依赖）：
+接入 Tauri 开发模式（前端依赖已接入）：
 
 ```bash
 npm install
@@ -196,7 +196,7 @@ npm run tauri dev
 
 ## 九、配置说明
 
-规划中的配置源为本地 `settings.json`，骨架阶段尚无配置项。
+配置源为本地 `settings.json`；当前键名与实现口径见 `contracts/` 与 `docs/STATE.json`。
 
 | 键名 | 类型 | 默认值 | 必填 | 取值范围 | 作用 | 示例 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -208,7 +208,7 @@ npm run tauri dev
 
 ## 十、API 与模块说明
 
-骨架阶段仅暴露 Tauri 命令层占位，尚无稳定 API。
+Tauri 命令层已落地，但 15 条契约命令尚未注册、18 条命令名待统一，尚不承诺稳定 API（见 `docs/STATE.json`）。
 
 ```rust
 #[tauri::command]
@@ -243,7 +243,7 @@ NovaKit/
 
 ## 十二、性能表现
 
-骨架阶段无性能数据。设计目标（非实测）：
+尚无完整性能实测。设计目标（非实测）：
 
 | 指标 | 目标 | 说明 |
 | --- | --- | --- |
@@ -266,10 +266,10 @@ NovaKit/
 
 | 维度 | 支持范围 | 验证状态 |
 | --- | --- | --- |
-| 操作系统 | macOS（首发）；Windows / Linux 计划中 | macOS 骨架可编译 |
+| 操作系统 | macOS / Windows（Linux 未验证） | macOS 已验证；Windows 待目标环境 |
 | 运行时 | Rust edition 2024 | 已验证 |
 | 桌面外壳 | Tauri 2 | 已验证 |
-| 数据库 | 本地 SQLite | 规划中 |
+| 数据库 | 本地 SQLite | 部分实现 |
 
 明确不支持：移动端、Web 版、32 位系统。
 
@@ -279,21 +279,21 @@ NovaKit/
 
 | 问题描述 | 影响范围 | 临时规避方案 | 跟踪链接 |
 | --- | --- | --- | --- |
-| 仅有脚手架，无可用工具 | 全部功能 | 等待路线图落地 | 见下方「路线图」 |
+| 15 条契约命令未注册、18 条命令名待统一等 35 项 | 发布前门禁与契约一致性 | 按 `docs/STATE.json` 处理 | 见 `docs/STATE.json` |
 
-**当前限制**：业务代码未开始；前端依赖尚未接入；无安装包。
+**当前限制**：M7 卡片完成且 CI 12/12 全绿；35 条 openItems 未收口；无正式安装包。
 
 **未实现功能**
 
 | 功能 | 未实现原因 | 计划状态 |
 | --- | --- | --- |
-| 36 个工具 | 处于骨架阶段 | 按 v0.1 排期 |
-| 进程插件协议 | 待核心工具稳定 | 0.1 只定义不开放 |
+| 36 个工具 | M1–M7 卡片已落地 | 部分能力仍为最小实现，见 openItems |
+| 进程插件协议 | 已定义 | 待核心工具稳定后开放 |
 | 自动更新 | 未进入发布流程 | 排期中 |
 
 ## 十六、更新日志
 
-版本变更遵循语义化版本与 Keep a Changelog 结构。当前 `0.1.0` 为骨架版本，尚无 `CHANGELOG.md`。
+版本变更遵循语义化版本与 Keep a Changelog 结构。当前 `0.1.0` 对应 M7 / ALL_CARDS_DONE，尚无 `CHANGELOG.md`。
 
 ## 十七、后续路线图
 
@@ -301,9 +301,9 @@ NovaKit/
 
 | 计划项 | 状态 | 目标版本 |
 | --- | --- | --- |
-| 核心工具落地（文件、图片、文本） | 计划中 | 0.1.0 |
-| 系统能力工具（剪贴板、截图、进程） | 计划中 | 0.1.0 |
-| 外部组件检测与调用 | 计划中 | 0.1.0 |
+| 核心工具落地（文件、图片、文本） | M1–M7 卡片完成 | 0.1.0 |
+| 系统能力工具（剪贴板、截图、进程） | 部分实现，openItems 待收口 | 0.1.0 |
+| 外部组件检测与调用 | 已接入，随包版本与参数有差异 | 0.1.0 |
 | 进程插件协议 | 待核心稳定 | 未定 |
 
 ## 十八、参与贡献
