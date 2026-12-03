@@ -1,54 +1,349 @@
 [
-  { "name": "cmd_tool_run", "params": { "toolId": "string", "input": "object" }, "returns": "ToolResult" },
-  { "name": "cmd_job_start", "params": { "toolId": "string", "spec": "object" }, "returns": "JobResult" },
-  { "name": "cmd_job_cancel", "params": { "jobId": "string" }, "returns": "CancelResult" },
-  { "name": "cmd_ping", "params": {}, "returns": "PingResult" },
-  { "name": "cmd_settings_get", "params": {}, "returns": "SettingsResult" },
-  { "name": "cmd_settings_set", "params": { "settings": "object" }, "returns": "SettingsResult" },
-  { "name": "cmd_about", "params": {}, "returns": "AboutResult" },
-  { "name": "cmd_components_list", "params": {}, "returns": "ComponentsResult" },
-  { "name": "cmd_diag_export", "params": {}, "returns": "DiagResult" },
-  { "name": "cmd_sysinfo", "params": {}, "returns": "SysInfoResult" },
-  { "name": "cmd_process_list", "params": {}, "returns": "ProcessResult" },
-  { "name": "cmd_process_kill", "params": { "pid": "number" }, "returns": "KillResult" },
-  { "name": "cmd_clipboard_history", "params": {}, "returns": "ClipboardResult" },
-  { "name": "cmd_clipboard_set", "params": { "text": "string" }, "returns": "ClipboardResult" },
-  { "name": "cmd_clipboard_clear", "params": {}, "returns": "ClipboardResult" },
-  { "name": "cmd_notes_list", "params": {}, "returns": "NotesResult" },
-  { "name": "cmd_notes_create", "params": { "title": "string", "body": "string" }, "returns": "NotesResult" },
-  { "name": "cmd_notes_delete", "params": { "id": "string" }, "returns": "NotesResult" },
-  { "name": "cmd_notes_export", "params": {}, "returns": "NotesResult" },
-  { "name": "cmd_file_rename", "params": { "files": "array", "rules": "object" }, "returns": "RenameResult" },
-  { "name": "cmd_file_dupes", "params": { "root": "string" }, "returns": "DupesResult" },
-  { "name": "cmd_file_hash", "params": { "path": "string" }, "returns": "HashResult" },
-  { "name": "cmd_file_split", "params": { "path": "string", "size": "number" }, "returns": "SplitResult" },
-  { "name": "cmd_file_merge", "params": { "files": "array" }, "returns": "MergeResult" },
-  { "name": "cmd_file_disk", "params": { "root": "string" }, "returns": "DiskResult" },
-  { "name": "cmd_file_diff", "params": { "file1": "string", "file2": "string" }, "returns": "DiffResult" },
-  { "name": "cmd_file_search", "params": { "root": "string", "query": "string" }, "returns": "SearchResult" },
-  { "name": "cmd_file_fixname", "params": { "root": "string" }, "returns": "FixNameResult" },
-  { "name": "cmd_file_archive", "params": { "action": "string", "files": "array" }, "returns": "ArchiveResult" },
-  { "name": "cmd_file_preview", "params": { "archivePath": "string" }, "returns": "PreviewResult" },
-  { "name": "cmd_image_view", "params": { "path": "string" }, "returns": "ImageViewResult" },
-  { "name": "cmd_image_convert", "params": { "files": "array", "format": "string" }, "returns": "ConvertResult" },
-  { "name": "cmd_image_compress", "params": { "path": "string" }, "returns": "CompressResult" },
-  { "name": "cmd_image_batch", "params": { "files": "array", "ops": "object" }, "returns": "BatchResult" },
-  { "name": "sys_picker", "params": {}, "returns": "PickerResult" },
-  { "name": "sys_capture", "params": {}, "returns": "CaptureResult" },
-  { "name": "text_editor", "params": { "path": "string" }, "returns": "EditorResult" },
-  { "name": "text_markdown", "params": { "path": "string" }, "returns": "MarkdownResult" },
-  { "name": "text_textkit", "params": { "input": "string" }, "returns": "TextKitResult" },
-  { "name": "pdf_view", "params": { "path": "string" }, "returns": "PdfResult" },
-  { "name": "text_json", "params": { "input": "string" }, "returns": "JsonResult" },
-  { "name": "text_codec", "params": { "input": "string" }, "returns": "CodecResult" },
-  { "name": "media_player", "params": { "path": "string" }, "returns": "PlayerResult" },
-  { "name": "media_transcode", "params": { "path": "string" }, "returns": "TranscodeResult" },
-  { "name": "media_info", "params": { "path": "string" }, "returns": "MediaInfoResult" },
-  { "name": "text_regex", "params": { "input": "string" }, "returns": "RegexResult" },
-  { "name": "text_timestamp", "params": { "timestamp": "number" }, "returns": "TimestampResult" },
-  { "name": "text_qr", "params": { "input": "string" }, "returns": "QrResult" },
-  { "name": "text_color", "params": { "input": "string" }, "returns": "ColorResult" },
-  { "name": "dev_http", "params": { "method": "string", "url": "string" }, "returns": "HttpResult" },
-  { "name": "dev_calc", "params": { "expression": "string" }, "returns": "CalcResult" },
-  { "name": "dev_password", "params": {}, "returns": "PasswordResult" }
+  {
+    "name": "cmd_tool_run",
+    "params": {
+      "toolId": "string",
+      "input": "object"
+    },
+    "returns": "ToolResult"
+  },
+  {
+    "name": "cmd_job_start",
+    "params": {
+      "toolId": "string",
+      "spec": "object"
+    },
+    "returns": "JobResult"
+  },
+  {
+    "name": "cmd_job_cancel",
+    "params": {
+      "jobId": "string"
+    },
+    "returns": "CancelResult"
+  },
+  {
+    "name": "cmd_sys_ping",
+    "params": {},
+    "returns": "PingResult"
+  },
+  {
+    "name": "cmd_settings_get",
+    "params": {},
+    "returns": "SettingsResult"
+  },
+  {
+    "name": "cmd_settings_set",
+    "params": {
+      "settings": "object"
+    },
+    "returns": "SettingsResult"
+  },
+  {
+    "name": "cmd_sys_about",
+    "params": {},
+    "returns": "AboutResult"
+  },
+  {
+    "name": "cmd_components_list",
+    "params": {},
+    "returns": "ComponentsResult"
+  },
+  {
+    "name": "cmd_diag_export",
+    "params": {},
+    "returns": "DiagResult"
+  },
+  {
+    "name": "cmd_sys_info",
+    "params": {},
+    "returns": "SysInfoResult"
+  },
+  {
+    "name": "cmd_process_list",
+    "params": {},
+    "returns": "ProcessResult"
+  },
+  {
+    "name": "cmd_process_kill",
+    "params": {
+      "pid": "number"
+    },
+    "returns": "KillResult"
+  },
+  {
+    "name": "cmd_clipboard_history",
+    "params": {},
+    "returns": "ClipboardResult"
+  },
+  {
+    "name": "cmd_clipboard_set",
+    "params": {
+      "text": "string"
+    },
+    "returns": "ClipboardResult"
+  },
+  {
+    "name": "cmd_clipboard_clear",
+    "params": {},
+    "returns": "ClipboardResult"
+  },
+  {
+    "name": "cmd_notes_list",
+    "params": {},
+    "returns": "NotesResult"
+  },
+  {
+    "name": "cmd_notes_create",
+    "params": {
+      "title": "string",
+      "body": "string"
+    },
+    "returns": "NotesResult"
+  },
+  {
+    "name": "cmd_notes_delete",
+    "params": {
+      "id": "string"
+    },
+    "returns": "NotesResult"
+  },
+  {
+    "name": "cmd_notes_export",
+    "params": {},
+    "returns": "NotesResult"
+  },
+  {
+    "name": "cmd_file_rename",
+    "params": {
+      "files": "array",
+      "rules": "object"
+    },
+    "returns": "RenameResult"
+  },
+  {
+    "name": "cmd_file_dupes",
+    "params": {
+      "root": "string"
+    },
+    "returns": "DupesResult"
+  },
+  {
+    "name": "cmd_file_hash",
+    "params": {
+      "path": "string"
+    },
+    "returns": "HashResult"
+  },
+  {
+    "name": "cmd_file_split",
+    "params": {
+      "path": "string",
+      "size": "number"
+    },
+    "returns": "SplitResult"
+  },
+  {
+    "name": "cmd_file_merge",
+    "params": {
+      "files": "array"
+    },
+    "returns": "MergeResult"
+  },
+  {
+    "name": "cmd_file_disk",
+    "params": {
+      "root": "string"
+    },
+    "returns": "DiskResult"
+  },
+  {
+    "name": "cmd_file_diff",
+    "params": {
+      "file1": "string",
+      "file2": "string"
+    },
+    "returns": "DiffResult"
+  },
+  {
+    "name": "cmd_file_search",
+    "params": {
+      "root": "string",
+      "query": "string"
+    },
+    "returns": "SearchResult"
+  },
+  {
+    "name": "cmd_file_fixname",
+    "params": {
+      "root": "string"
+    },
+    "returns": "FixNameResult"
+  },
+  {
+    "name": "cmd_file_archive",
+    "params": {
+      "action": "string",
+      "files": "array"
+    },
+    "returns": "ArchiveResult"
+  },
+  {
+    "name": "cmd_file_preview",
+    "params": {
+      "archivePath": "string"
+    },
+    "returns": "PreviewResult"
+  },
+  {
+    "name": "cmd_image_view",
+    "params": {
+      "path": "string"
+    },
+    "returns": "ImageViewResult"
+  },
+  {
+    "name": "cmd_image_convert",
+    "params": {
+      "files": "array",
+      "format": "string"
+    },
+    "returns": "ConvertResult"
+  },
+  {
+    "name": "cmd_image_compress",
+    "params": {
+      "path": "string"
+    },
+    "returns": "CompressResult"
+  },
+  {
+    "name": "cmd_image_batch",
+    "params": {
+      "files": "array",
+      "ops": "object"
+    },
+    "returns": "BatchResult"
+  },
+  {
+    "name": "sys_picker",
+    "params": {},
+    "returns": "PickerResult"
+  },
+  {
+    "name": "sys_capture",
+    "params": {},
+    "returns": "CaptureResult"
+  },
+  {
+    "name": "cmd_text_editor",
+    "params": {
+      "path": "string"
+    },
+    "returns": "EditorResult"
+  },
+  {
+    "name": "cmd_text_markdown",
+    "params": {
+      "path": "string"
+    },
+    "returns": "MarkdownResult"
+  },
+  {
+    "name": "cmd_text_textkit",
+    "params": {
+      "input": "string"
+    },
+    "returns": "TextKitResult"
+  },
+  {
+    "name": "cmd_pdf_view",
+    "params": {
+      "path": "string"
+    },
+    "returns": "PdfResult"
+  },
+  {
+    "name": "cmd_text_json",
+    "params": {
+      "input": "string"
+    },
+    "returns": "JsonResult"
+  },
+  {
+    "name": "cmd_text_codec",
+    "params": {
+      "input": "string"
+    },
+    "returns": "CodecResult"
+  },
+  {
+    "name": "cmd_media_player",
+    "params": {
+      "path": "string"
+    },
+    "returns": "PlayerResult"
+  },
+  {
+    "name": "cmd_media_transcode",
+    "params": {
+      "path": "string"
+    },
+    "returns": "TranscodeResult"
+  },
+  {
+    "name": "cmd_media_info",
+    "params": {
+      "path": "string"
+    },
+    "returns": "MediaInfoResult"
+  },
+  {
+    "name": "cmd_text_regex",
+    "params": {
+      "input": "string"
+    },
+    "returns": "RegexResult"
+  },
+  {
+    "name": "cmd_text_timestamp",
+    "params": {
+      "timestamp": "number"
+    },
+    "returns": "TimestampResult"
+  },
+  {
+    "name": "cmd_text_qr",
+    "params": {
+      "input": "string"
+    },
+    "returns": "QrResult"
+  },
+  {
+    "name": "cmd_text_color",
+    "params": {
+      "input": "string"
+    },
+    "returns": "ColorResult"
+  },
+  {
+    "name": "cmd_dev_http",
+    "params": {
+      "method": "string",
+      "url": "string"
+    },
+    "returns": "HttpResult"
+  },
+  {
+    "name": "cmd_dev_calc",
+    "params": {
+      "expression": "string"
+    },
+    "returns": "CalcResult"
+  },
+  {
+    "name": "cmd_dev_password",
+    "params": {},
+    "returns": "PasswordResult"
+  }
 ]

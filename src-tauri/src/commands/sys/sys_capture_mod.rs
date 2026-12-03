@@ -1,9 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! T-M4-06 sys_capture：抓一张屏，叠加标注后落盘 png。
 
 use super::NkError;
-use novakit_core::proc::runner::StdRunner;
-use novakit_image::annotate::Annotation;
-use novakit_image::capture::{self, CaptureResult};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 

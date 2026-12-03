@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! media 域命令：`media_player`（T-M5-02）。
+//! media 域命令：`cmd_media_player`（T-M5-02）。
 //!
 //! 音频交给系统 `afplay`（可暂停/继续/跳转/改音量），视频交给系统播放器。
 //! 能力差别如实写进 `capability`，不把「打不开控制项」说成成功。
@@ -9,7 +9,7 @@ use novakit_core::error::NkError;
 use novakit_media::player::{self, Kind};
 use serde::Serialize;
 
-/// `media_player { path }` 的返回。
+/// `cmd_media_player { path }` 的返回。
 #[derive(Debug, Serialize)]
 pub struct PlayerResult {
     pub path: String,
@@ -22,9 +22,9 @@ pub struct PlayerResult {
     pub capability: Vec<&'static str>,
 }
 
-/// `media_player { path }`：播放本地音视频。
+/// `cmd_media_player { path }`：播放本地音视频。
 #[tauri::command]
-pub fn media_player(path: String) -> Result<PlayerResult, NkError> {
+pub fn cmd_media_player(path: String) -> Result<PlayerResult, NkError> {
     if path.trim().is_empty() {
         return Err(NkError::new(1001).with_message("路径为空".to_string()));
     }
@@ -46,7 +46,7 @@ fn capability_of(kind: Kind) -> Vec<&'static str> {
     }
 }
 
-/// `media_transcode { path, output? }` 的返回。
+/// `cmd_media_transcode { path, output? }` 的返回。
 #[derive(Debug, Serialize)]
 pub struct TranscodeResult {
     pub input: String,
@@ -58,12 +58,12 @@ pub struct TranscodeResult {
     pub duration_ms: u64,
 }
 
-/// `media_transcode { path, output? }`：把本地媒体转成 mpeg4 + aac。
+/// `cmd_media_transcode { path, output? }`：把本地媒体转成 mpeg4 + aac。
 ///
 /// 输出默认落在同目录 `<stem>-transcoded.<ext>`；中途失败或取消不会留下半个文件
 /// （库层先写 `<stem>.part.<ext>`，成功才改名）。
 #[tauri::command]
-pub fn media_transcode(
+pub fn cmd_media_transcode(
     path: String,
     output: Option<String>,
 ) -> Result<TranscodeResult, NkError> {
@@ -109,7 +109,7 @@ fn default_output(input: &std::path::Path) -> std::path::PathBuf {
     parent.join(format!("{stem}-transcoded.{ext}"))
 }
 
-/// `media_info { path }` 的返回。
+/// `cmd_media_info { path }` 的返回。
 #[derive(Debug, Serialize)]
 pub struct MediaInfoResult {
     pub path: String,
@@ -135,9 +135,9 @@ pub struct AudioStreamInfo {
     pub channels: Option<u32>,
 }
 
-/// `media_info { path }`：读取媒体文件的时长/码率/分辨率/编码信息。
+/// `cmd_media_info { path }`：读取媒体文件的时长/码率/分辨率/编码信息。
 #[tauri::command]
-pub fn media_info(path: String) -> Result<MediaInfoResult, NkError> {
+pub fn cmd_media_info(path: String) -> Result<MediaInfoResult, NkError> {
     if path.trim().is_empty() {
         return Err(NkError::new(1001).with_message("路径为空".to_string()));
     }

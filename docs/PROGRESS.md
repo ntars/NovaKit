@@ -66,4 +66,4 @@ cd /Users/ntars/Documents/Github/NovaKit && cargo xtask ci
 24. ffmpeg x86_64 交叉编译带 `--disable-x86asm`（本机无 nasm），x86 侧汇编优化缺失，转码会慢一些；要补装 nasm 后重跑 scripts/fetch-binaries.sh。
 25. 裁决：打包后（current_exe 在 .app/Contents/MacOS/）只认 sidecar，缺了直接 3002，不回落 PATH —— 否则 Homebrew 的 ffmpeg 9.0.2 会顶替内嵌版，E-12 等于没做。
 26. 视频播放交给系统播放器（open），暂停/进度/音量不可程序化控制，调这些返回 3003；要真嵌入得引 AVPlayer 或 mpv，属 T1 之外的加码。
-27. `parse_ffprobe_output`（crates/novakit-media/src/info.rs:44）有 85 行，超过 check-size 60 行限制（T-M5-04 遗留）。
+27. `parse_ffprobe_output` 85 行超限（T-M5-04 遗留）→ 已重构为 `parse_format_section` + `parse_stream_blocks`，check-size 全绿。

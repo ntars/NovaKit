@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! T-M5-06 sys.process：进程列表 + 结束进程（需二次确认）。
 
 use super::NkError;

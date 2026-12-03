@@ -243,7 +243,7 @@ function usePing(): Bridge {
 
   useEffect(() => {
     let alive = true;
-    invoke<PingResult>("cmd_ping")
+    invoke<PingResult>("cmd_sys_ping")
       .then((result) => {
         if (alive) setBridge({ state: "ok", result });
       })

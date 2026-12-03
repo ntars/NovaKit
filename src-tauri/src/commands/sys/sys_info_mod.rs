@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! T-M5-05 sys.sysinfo：系统信息 + 启动项列表（只读）。
 
 use super::NkError;

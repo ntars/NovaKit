@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! `text_json`：契约 `contracts/ipc.json` 中 `params: {input}` / `returns: "JsonResult"`。
+//! `cmd_text_json`：契约 `contracts/ipc.json` 中 `params: {input}` / `returns: "JsonResult"`。
 //!
 //! 命令体只做一件：把 `input` 交给 `novakit_text::json::analyze`，错误原样抛 `NkError`。
 
@@ -16,27 +16,27 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[tauri::command]
-pub fn text_json(input: String) -> Result<JsonResult, NkError> {
+pub fn cmd_text_json(input: String) -> Result<JsonResult, NkError> {
     analyze(&input)
 }
 
-/// 契约 `text_codec` 只有 `input`，所以一次转出四种编码，由前端选。
+/// 契约 `cmd_text_codec` 只有 `input`，所以一次转出四种编码，由前端选。
 #[tauri::command]
-pub fn text_codec(input: String) -> Result<CodecResult, NkError> {
+pub fn cmd_text_codec(input: String) -> Result<CodecResult, NkError> {
     Ok(variants(&input))
 }
 
-/// 契约 `text_regex` 只有 `input`，约定它是 `{"pattern","text"}` 的 JSON。
+/// 契约 `cmd_text_regex` 只有 `input`，约定它是 `{"pattern","text"}` 的 JSON。
 #[tauri::command]
-pub fn text_regex(input: String) -> Result<RegexResult, NkError> {
+pub fn cmd_text_regex(input: String) -> Result<RegexResult, NkError> {
     let (pattern, text) = parse_request(&input)?;
     run_regex(&pattern, &text)
 }
 
-/// 契约 `text_editor` 只有 `path`：打开文本文件，上限取 settings 的 `maxOpenFileMB`。
+/// 契约 `cmd_text_editor` 只有 `path`：打开文本文件，上限取 settings 的 `maxOpenFileMB`。
 /// 保存走库函数 `editor::save`（契约暂无 `content` 参数，见 docs/TODO.md）。
 #[tauri::command]
-pub fn text_editor(
+pub fn cmd_text_editor(
     path: String,
     fs: tauri::State<'_, Arc<RealFs>>,
     store: tauri::State<'_, Arc<FileSettingsStore>>,
@@ -45,9 +45,9 @@ pub fn text_editor(
     open_document(fs.inner().as_ref(), Path::new(&path), max_mb)
 }
 
-/// 契约 `text_markdown` 只有 `path`：读文件后返回渲染指令（不是 HTML）。
+/// 契约 `cmd_text_markdown` 只有 `path`：读文件后返回渲染指令（不是 HTML）。
 #[tauri::command]
-pub fn text_markdown(
+pub fn cmd_text_markdown(
     path: String,
     fs: tauri::State<'_, Arc<RealFs>>,
     store: tauri::State<'_, Arc<FileSettingsStore>>,

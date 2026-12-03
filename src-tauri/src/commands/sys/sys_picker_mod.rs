@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! T-M4-05 sys_picker：颜色模型规范化（HEX/RGB/HSL 互转 + WCAG 对比度）。
 
 use super::NkError;

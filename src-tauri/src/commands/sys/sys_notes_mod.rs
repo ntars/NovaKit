@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! T-M5-07 sys.notes：便签待办，本地存储，无同步。
 
 use super::NkError;
@@ -12,11 +14,11 @@ pub fn get_counter() -> &'static Mutex<u64> {
     COUNTER.get_or_init(|| Mutex::new(1))
 }
 
+#[cfg(test)]
 pub fn reset_notes_counter() {
     *get_counter().lock().unwrap() = 1;
 }
 
-/// 线程本地存储：每个测试线程独立文件路径（避免并行测试互相覆盖）。
 thread_local! {
     static TEST_FILE_PATH: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
 }
