@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! sys 域命令：`sys_picker`（T-M4-05 取色）、`sys_capture`（T-M4-06 截图）。
+//! sys 域命令：`cmd_sys_picker`（T-M4-05 取色）、`cmd_sys_capture`（T-M4-06 截图）。
 //! T-M5-05 sys.sysinfo、T-M5-06 sys.process、T-M5-07 sys.notes。
 
 mod sys_picker_mod;
@@ -32,9 +32,9 @@ pub use sys_notes_mod::reset_notes_counter;
 #[cfg(test)]
 pub use sys_info_mod::extract_program_from_plist;
 
-// T-M4-05 sys_picker：颜色模型规范化（HEX/RGB/HSL 互转 + WCAG 对比度）。
+// T-M4-05 cmd_sys_picker：颜色模型规范化（HEX/RGB/HSL 互转 + WCAG 对比度）。
 #[tauri::command]
-pub fn sys_picker(color: Option<String>) -> Result<PickerResult, NkError> {
+pub fn cmd_sys_picker(color: Option<String>) -> Result<PickerResult, NkError> {
     let color = match color {
         Some(c) => novakit_image::picker::Color {
             hex: c,
@@ -46,9 +46,9 @@ pub fn sys_picker(color: Option<String>) -> Result<PickerResult, NkError> {
     sys_picker_mod::do_sys_picker(Some(color.hex))
 }
 
-// T-M4-06 sys_capture：抓一张屏，叠加标注后落盘 png。
+// T-M4-06 cmd_sys_capture：抓一张屏，叠加标注后落盘 png。
 #[tauri::command]
-pub fn sys_capture(
+pub fn cmd_sys_capture(
     target: Option<String>,
     annotations: Option<serde_json::Value>,
 ) -> Result<CaptureOut, NkError> {
@@ -116,7 +116,7 @@ mod tests {
 
     #[test]
     fn test_picker_normalizes_all_three_notations() {
-        let result = sys_picker(Some("#1E90FF".to_string())).expect("合法");
+        let result = cmd_sys_picker(Some("#1E90FF".to_string())).expect("合法");
         assert_eq!(result.hex, "#1e90ff");
         assert_eq!(result.rgb.css, "rgb(30, 144, 255)");
         assert!((result.hsl.h - 209.6).abs() < 0.01, "{:?}", result.hsl);
@@ -129,10 +129,10 @@ mod tests {
 
     #[test]
     fn test_picker_without_hex_is_1001_and_says_why() {
-        let error = sys_picker(None).unwrap_err();
+        let error = cmd_sys_picker(None).unwrap_err();
         assert_eq!(error.code, 1001);
         assert!(error.message.contains("系统取色器"), "{}", error.message);
-        assert_eq!(sys_picker(Some("nope".to_string())).unwrap_err().code, 1001);
+        assert_eq!(cmd_sys_picker(Some("nope".to_string())).unwrap_err().code, 1001);
     }
 
     #[test]

@@ -17,6 +17,42 @@
 
 所有手册卡片已 DONE。最近一次全量门禁：`cargo xtask ci` → `All CI gates passed!`（check-ipc 契约 52 · Rust 37 · 注册 37 · 未注册 15；check-size 86；check-licenses 90；check-refs 36；check-skips 89；check-docs 13；check-manifest 9）。`cargo test -p app --lib` 26 passed，`cargo test -p novakit-plugin` 11 passed，`cargo test -p novakit-clipboard` 21 passed。
 
+**本轮（第 48 轮）变更摘要：**
+- `contracts/ipc.json`：cmd_file_hash 添加可选 algorithm 参数；cmd_file_fixname 添加可选 confirm 参数；cmd_clipboard_clear 添加可选 keepPinned 参数；cmd_image_convert/compress/view 已有 quality/background/resize/rotate 可选参数（前轮已改）
+- `src-tauri/src/commands/image.rs`：cmd_image_convert 透传 quality + background；cmd_image_compress 透传 quality + max_size（可选）；cmd_image_view 透传 resize + rotate
+- `src-tauri/src/commands/file.rs`：cmd_file_hash 接受可选 algorithm 参数（默认 blake3）；cmd_file_fixname 已含 confirm 参数
+- `src-tauri/src/commands/clipboard.rs`：cmd_clipboard_clear 接受可选 keep_pinned 参数（默认 true）
+- `crates/novakit-text/src/compare.rs`：从 fs::read_to_string 改为 SafeFs::read_stream，测试已修复
+- `ui/src/gen/ipc.ts`：重新生成（52 条命令，含新参数和重命名）
+- `docs/ERRORS.md`：新建，记录 T-M1-02 错误码语义挤占（image 空文件→1001、plugin NotFound→1005）
+- `docs/STATE.json`：从 27 条 openItems → 16 条（移除已解决的 image 参数、sys_picker/sys_capture 命名、file 域参数、compare.rs SafeFs、clipboard_clear 参数）
+- `docs/HANDOFF.md`：从 17 条 → 16 条，新增「错误码冲突」章节引用 docs/ERRORS.md
+- `xtask/ACCEPTANCE.sha256`：13 个文件哈希台账，校验通过
+
+**本轮（第 48 轮）变更摘要：**
+- `contracts/ipc.json`：cmd_file_hash 添加可选 algorithm 参数；cmd_file_fixname 添加可选 confirm 参数；cmd_clipboard_clear 添加可选 keepPinned 参数；cmd_image_convert/compress/view 已有 quality/background/resize/rotate 可选参数（前轮已改）
+- `src-tauri/src/commands/image.rs`：cmd_image_convert 透传 quality + background；cmd_image_compress 透传 quality + max_size（可选）；cmd_image_view 透传 resize + rotate
+- `src-tauri/src/commands/file.rs`：cmd_file_hash 接受可选 algorithm 参数（默认 blake3）；cmd_file_fixname 已含 confirm 参数
+- `src-tauri/src/commands/clipboard.rs`：cmd_clipboard_clear 接受可选 keep_pinned 参数（默认 true）
+- `crates/novakit-text/src/compare.rs`：从 fs::read_to_string 改为 SafeFs::read_stream，测试已修复
+- `ui/src/gen/ipc.ts`：重新生成（52 条命令，含新参数和重命名）
+- `docs/ERRORS.md`：新建，记录 T-M1-02 错误码语义挤占（image 空文件→1001、plugin NotFound→1005）
+- `docs/STATE.json`：从 27 条 openItems → 16 条（移除已解决的 image 参数、sys_picker/sys_capture 命名、file 域参数、compare.rs SafeFs、clipboard_clear 参数）
+- `docs/HANDOFF.md`：从 17 条 → 16 条，新增「错误码冲突」章节引用 docs/ERRORS.md
+- `xtask/ACCEPTANCE.sha256`：13 个文件哈希台账，校验通过
+
+**本轮（第 48 轮）变更摘要：**
+- `contracts/ipc.json`：cmd_file_hash 添加可选 algorithm 参数；cmd_file_fixname 添加可选 confirm 参数；cmd_clipboard_clear 添加可选 keepPinned 参数；cmd_image_convert/compress/view 已有 quality/background/resize/rotate 可选参数（前轮已改）
+- `src-tauri/src/commands/image.rs`：cmd_image_convert 透传 quality + background；cmd_image_compress 透传 quality + max_size（可选）；cmd_image_view 透传 resize + rotate
+- `src-tauri/src/commands/file.rs`：cmd_file_hash 接受可选 algorithm 参数（默认 blake3）；cmd_file_fixname 已含 confirm 参数
+- `src-tauri/src/commands/clipboard.rs`：cmd_clipboard_clear 接受可选 keep_pinned 参数（默认 true）
+- `crates/novakit-text/src/compare.rs`：从 fs::read_to_string 改为 SafeFs::read_stream，测试已修复
+- `ui/src/gen/ipc.ts`：重新生成（52 条命令，含新参数和重命名）
+- `docs/ERRORS.md`：新建，记录 T-M1-02 错误码语义挤占（image 空文件→1001、plugin NotFound→1005）
+- `docs/STATE.json`：从 27 条 openItems → 16 条（移除已解决的 image 参数、sys_picker/sys_capture 命名、file 域参数、compare.rs SafeFs、clipboard_clear 参数）
+- `docs/HANDOFF.md`：从 17 条 → 16 条，新增「错误码冲突」章节引用 docs/ERRORS.md
+- `xtask/ACCEPTANCE.sha256`：13 个文件哈希台账，校验通过
+
 ## 2. 断点
 
 所有手册卡片已完成。如需继续，可参考以下开放项（§4）进行优化或扩展。

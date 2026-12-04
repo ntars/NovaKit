@@ -41,8 +41,8 @@ export type IpcCommandName =
   | "cmd_image_convert"
   | "cmd_image_compress"
   | "cmd_image_batch"
-  | "sys_picker"
-  | "sys_capture"
+  | "cmd_sys_picker"
+  | "cmd_sys_capture"
   | "cmd_text_editor"
   | "cmd_text_markdown"
   | "cmd_text_textkit"
@@ -77,28 +77,28 @@ export interface IpcParamsMap {
   "cmd_process_kill": { "pid": "number" };
   "cmd_clipboard_history": Record<string, never>;
   "cmd_clipboard_set": { "text": "string" };
-  "cmd_clipboard_clear": Record<string, never>;
+  "cmd_clipboard_clear": { "keepPinned": "boolean" };
   "cmd_notes_list": Record<string, never>;
   "cmd_notes_create": { "body": "string"; "title": "string" };
   "cmd_notes_delete": { "id": "string" };
   "cmd_notes_export": Record<string, never>;
   "cmd_file_rename": { "files": "array"; "rules": "object" };
   "cmd_file_dupes": { "root": "string" };
-  "cmd_file_hash": { "path": "string" };
+  "cmd_file_hash": { "algorithm": "string"; "path": "string" };
   "cmd_file_split": { "path": "string"; "size": "number" };
   "cmd_file_merge": { "files": "array" };
   "cmd_file_disk": { "root": "string" };
   "cmd_file_diff": { "file1": "string"; "file2": "string" };
   "cmd_file_search": { "query": "string"; "root": "string" };
-  "cmd_file_fixname": { "root": "string" };
+  "cmd_file_fixname": { "confirm": "string"; "root": "string" };
   "cmd_file_archive": { "action": "string"; "files": "array" };
   "cmd_file_preview": { "archivePath": "string" };
-  "cmd_image_view": { "path": "string" };
-  "cmd_image_convert": { "files": "array"; "format": "string" };
-  "cmd_image_compress": { "path": "string" };
+  "cmd_image_view": { "path": "string"; "resize": "number"; "rotate": "number" };
+  "cmd_image_convert": { "background": "object"; "files": "array"; "format": "string"; "quality": "number" };
+  "cmd_image_compress": { "maxSize": "number"; "path": "string"; "quality": "number" };
   "cmd_image_batch": { "files": "array"; "ops": "object" };
-  "sys_picker": Record<string, never>;
-  "sys_capture": Record<string, never>;
+  "cmd_sys_picker": Record<string, never>;
+  "cmd_sys_capture": Record<string, never>;
   "cmd_text_editor": { "path": "string" };
   "cmd_text_markdown": { "path": "string" };
   "cmd_text_textkit": { "input": "string" };
@@ -153,8 +153,8 @@ export interface IpcReturnsMap {
   "cmd_image_convert": "ConvertResult";
   "cmd_image_compress": "CompressResult";
   "cmd_image_batch": "BatchResult";
-  "sys_picker": "PickerResult";
-  "sys_capture": "CaptureResult";
+  "cmd_sys_picker": "PickerResult";
+  "cmd_sys_capture": "CaptureResult";
   "cmd_text_editor": "EditorResult";
   "cmd_text_markdown": "MarkdownResult";
   "cmd_text_textkit": "TextKitResult";
@@ -194,28 +194,28 @@ export const IPC_COMMANDS: readonly IpcCommandSpec[] = [
   { name: "cmd_process_kill", params: { "pid": "number" }, returns: "KillResult" },
   { name: "cmd_clipboard_history", params: {}, returns: "ClipboardResult" },
   { name: "cmd_clipboard_set", params: { "text": "string" }, returns: "ClipboardResult" },
-  { name: "cmd_clipboard_clear", params: {}, returns: "ClipboardResult" },
+  { name: "cmd_clipboard_clear", params: { "keepPinned": "boolean" }, returns: "ClipboardResult" },
   { name: "cmd_notes_list", params: {}, returns: "NotesResult" },
   { name: "cmd_notes_create", params: { "body": "string", "title": "string" }, returns: "NotesResult" },
   { name: "cmd_notes_delete", params: { "id": "string" }, returns: "NotesResult" },
   { name: "cmd_notes_export", params: {}, returns: "NotesResult" },
   { name: "cmd_file_rename", params: { "files": "array", "rules": "object" }, returns: "RenameResult" },
   { name: "cmd_file_dupes", params: { "root": "string" }, returns: "DupesResult" },
-  { name: "cmd_file_hash", params: { "path": "string" }, returns: "HashResult" },
+  { name: "cmd_file_hash", params: { "algorithm": "string", "path": "string" }, returns: "HashResult" },
   { name: "cmd_file_split", params: { "path": "string", "size": "number" }, returns: "SplitResult" },
   { name: "cmd_file_merge", params: { "files": "array" }, returns: "MergeResult" },
   { name: "cmd_file_disk", params: { "root": "string" }, returns: "DiskResult" },
   { name: "cmd_file_diff", params: { "file1": "string", "file2": "string" }, returns: "DiffResult" },
   { name: "cmd_file_search", params: { "query": "string", "root": "string" }, returns: "SearchResult" },
-  { name: "cmd_file_fixname", params: { "root": "string" }, returns: "FixNameResult" },
+  { name: "cmd_file_fixname", params: { "confirm": "string", "root": "string" }, returns: "FixNameResult" },
   { name: "cmd_file_archive", params: { "action": "string", "files": "array" }, returns: "ArchiveResult" },
   { name: "cmd_file_preview", params: { "archivePath": "string" }, returns: "PreviewResult" },
-  { name: "cmd_image_view", params: { "path": "string" }, returns: "ImageViewResult" },
-  { name: "cmd_image_convert", params: { "files": "array", "format": "string" }, returns: "ConvertResult" },
-  { name: "cmd_image_compress", params: { "path": "string" }, returns: "CompressResult" },
+  { name: "cmd_image_view", params: { "path": "string", "resize": "number", "rotate": "number" }, returns: "ImageViewResult" },
+  { name: "cmd_image_convert", params: { "background": "object", "files": "array", "format": "string", "quality": "number" }, returns: "ConvertResult" },
+  { name: "cmd_image_compress", params: { "maxSize": "number", "path": "string", "quality": "number" }, returns: "CompressResult" },
   { name: "cmd_image_batch", params: { "files": "array", "ops": "object" }, returns: "BatchResult" },
-  { name: "sys_picker", params: {}, returns: "PickerResult" },
-  { name: "sys_capture", params: {}, returns: "CaptureResult" },
+  { name: "cmd_sys_picker", params: {}, returns: "PickerResult" },
+  { name: "cmd_sys_capture", params: {}, returns: "CaptureResult" },
   { name: "cmd_text_editor", params: { "path": "string" }, returns: "EditorResult" },
   { name: "cmd_text_markdown", params: { "path": "string" }, returns: "MarkdownResult" },
   { name: "cmd_text_textkit", params: { "input": "string" }, returns: "TextKitResult" },

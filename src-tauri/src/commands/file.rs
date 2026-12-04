@@ -30,9 +30,16 @@ use tauri::State;
 const RENAME_ACTION: &str = "cmd_file_rename";
 
 #[tauri::command]
-pub fn cmd_file_hash(fs: State<'_, Arc<RealFs>>, path: String) -> Result<HashResult, NkError> {
-    // 契约只给了一个 `path`，默认 blake3；其余算法由库层 `hash_all` 提供。
-    hash::hash_file(fs.inner().as_ref(), &PathBuf::from(path), Algorithm::Blake3)
+pub fn cmd_file_hash(
+    fs: State<'_, Arc<RealFs>>,
+    path: String,
+    algorithm: Option<String>,
+) -> Result<HashResult, NkError> {
+    let algo = match algorithm {
+        Some(a) => Algorithm::parse(&a)?,
+        None => Algorithm::Blake3,
+    };
+    hash::hash_file(fs.inner().as_ref(), &PathBuf::from(path), algo)
 }
 
 #[tauri::command]

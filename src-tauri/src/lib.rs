@@ -31,7 +31,7 @@ fn build_builder() -> tauri::Builder<tauri::Wry> {
             file::cmd_file_archive, file::cmd_file_preview,
             image::cmd_image_convert, image::cmd_image_compress,
             image::cmd_image_view, image::cmd_image_batch,
-            sys::sys_picker, sys::sys_capture, sys::cmd_sys_info,
+            sys::cmd_sys_picker, sys::cmd_sys_capture, sys::cmd_sys_info,
             sys::cmd_process_list, sys::cmd_process_kill,
             sys::cmd_notes_list, sys::cmd_notes_create,
             sys::cmd_notes_delete, sys::cmd_notes_export,

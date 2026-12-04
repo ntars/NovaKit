@@ -69,17 +69,20 @@ pub fn cmd_clipboard_set(
     Ok(report(store, limit, &path))
 }
 
-/// `cmd_clipboard_clear {}`：清掉未钉住的条目，钉住的原样保留。
+/// `cmd_clipboard_clear { keepPinned: false }`：清掉所有条目（含钉住）。
+/// `cmd_clipboard_clear { keepPinned: true }` 或省略：清掉未钉住的条目，钉住的原样保留。
 #[tauri::command]
 pub fn cmd_clipboard_clear(
     fs: State<'_, Arc<RealFs>>,
     settings: State<'_, Arc<FileSettingsStore>>,
     app: tauri::AppHandle,
+    keep_pinned: Option<bool>,
 ) -> Result<ClipboardResult, NkError> {
     let path = store_path(&app)?;
     let limit = limit_of(settings.inner().as_ref());
     let mut store = history::load(gate(&fs), &path)?;
-    history::clear(&mut store, true);
+    let keep_pinned = keep_pinned.unwrap_or(true);
+    history::clear(&mut store, keep_pinned);
     history::save(gate(&fs), &path, &store)?;
     Ok(report(store, limit, &path))
 }
