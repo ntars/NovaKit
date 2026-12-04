@@ -85,7 +85,9 @@
   },
   {
     "name": "cmd_clipboard_clear",
-    "params": {},
+    "params": {
+      "keepPinned": "boolean"
+    },
     "returns": "ClipboardResult"
   },
   {
@@ -131,7 +133,8 @@
   {
     "name": "cmd_file_hash",
     "params": {
-      "path": "string"
+      "path": "string",
+      "algorithm": "string"
     },
     "returns": "HashResult"
   },
@@ -176,7 +179,8 @@
   {
     "name": "cmd_file_fixname",
     "params": {
-      "root": "string"
+      "root": "string",
+      "confirm": "string"
     },
     "returns": "FixNameResult"
   },
@@ -198,7 +202,9 @@
   {
     "name": "cmd_image_view",
     "params": {
-      "path": "string"
+      "path": "string",
+      "resize": "number",
+      "rotate": "number"
     },
     "returns": "ImageViewResult"
   },
@@ -206,14 +212,18 @@
     "name": "cmd_image_convert",
     "params": {
       "files": "array",
-      "format": "string"
+      "format": "string",
+      "quality": "number",
+      "background": "object"
     },
     "returns": "ConvertResult"
   },
   {
     "name": "cmd_image_compress",
     "params": {
-      "path": "string"
+      "path": "string",
+      "quality": "number",
+      "maxSize": "number"
     },
     "returns": "CompressResult"
   },
@@ -226,12 +236,12 @@
     "returns": "BatchResult"
   },
   {
-    "name": "sys_picker",
+    "name": "cmd_sys_picker",
     "params": {},
     "returns": "PickerResult"
   },
   {
-    "name": "sys_capture",
+    "name": "cmd_sys_capture",
     "params": {},
     "returns": "CaptureResult"
   },

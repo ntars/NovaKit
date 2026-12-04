@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: MIT
 
 //! image 域命令：`cmd_image_convert`（T-M4-01）。
-//!
-//! 命令名照抄 `contracts/ipc.json`。契约只给了 `files` 与 `format`，没有质量与背景色，
-//! 故走库层默认（jpg 质量 88、合成背景白）——已记 TODO：契约补 `quality` / `background`
-//! 两个可选参数后再透传。
 
 use novakit_core::error::NkError;
 use novakit_core::fs::safe_fs::{RealFs, SafeFs};
@@ -34,12 +30,27 @@ pub fn cmd_image_convert(
     fs: State<'_, Arc<RealFs>>,
     files: Vec<String>,
     format: String,
+    quality: Option<u8>,
+    background: Option<Value>,
 ) -> Result<Vec<ConvertItem>, NkError> {
     let target = Format::parse(&format)?;
     if files.is_empty() {
         return Err(novakit_image::invalid_input("没有要转换的文件"));
     }
-    let options = ConvertOptions::new(target);
+    let mut options = ConvertOptions::new(target);
+    if let Some(q) = quality {
+        options.quality = q;
+    }
+    if let Some(bg) = background {
+        if let Value::Array(arr) = bg {
+            if arr.len() == 3 {
+                let r = arr[0].as_u64().unwrap_or(255) as u8;
+                let g = arr[1].as_u64().unwrap_or(255) as u8;
+                let b = arr[2].as_u64().unwrap_or(255) as u8;
+                options.background = [r, g, b];
+            }
+        }
+    }
     let mut out = Vec::with_capacity(files.len());
     for file in files {
         let source = PathBuf::from(&file);
@@ -97,19 +108,23 @@ impl CompressItem {
 }
 
 /// `cmd_image_compress`（T-M4-02）：就地旁边写一份压缩副本，原图不动。
-///
-/// 契约只给了 `path`，质量走库层默认 82；png 无损、jpg 有损，体积与像素差一并回报。
 #[tauri::command]
 pub fn cmd_image_compress(
     fs: State<'_, Arc<RealFs>>,
     path: String,
+    quality: Option<u8>,
+    max_size: Option<u64>,
 ) -> Result<CompressItem, NkError> {
     let source = PathBuf::from(&path);
     let input = fs
         .inner()
         .as_ref()
         .read_bytes(&source, compress::MAX_INPUT_BYTES as u64)?;
-    let outcome = compress::compress(&input, compress::DEFAULT_QUALITY)?;
+    let outcome = match (quality, max_size) {
+        (_, Some(max)) => compress::compress_to_size(&input, max as usize)?,
+        (Some(q), None) => compress::compress(&input, q)?,
+        (None, None) => compress::compress(&input, compress::DEFAULT_QUALITY)?,
+    };
     let extension = outcome.source_format.as_str().replace("jpeg", "jpg");
     let destination = suffixed_path(&source, "compressed", &extension);
     fs.inner()
@@ -158,16 +173,26 @@ pub struct ViewItem {
 }
 
 /// `cmd_image_view`（T-M4-03）：只回报「看这张图要显示成多大」，不把整张图回灌前端。
-///
-/// 契约只给 `path`，故长边取默认 2048、旋转 0；超过 100 MP 的图在读 header 后就被拒。
 #[tauri::command]
-pub fn cmd_image_view(fs: State<'_, Arc<RealFs>>, path: String) -> Result<ViewItem, NkError> {
+pub fn cmd_image_view(
+    fs: State<'_, Arc<RealFs>>,
+    path: String,
+    resize: Option<u32>,
+    rotate: Option<u16>,
+) -> Result<ViewItem, NkError> {
     let source = PathBuf::from(&path);
     let input = fs
         .inner()
         .as_ref()
         .read_bytes(&source, MAX_INPUT_BYTES as u64)?;
-    let result: ViewResult = view::render(&input, &ViewOptions::default())?;
+    let mut opts = ViewOptions::default();
+    if let Some(r) = resize {
+        opts.max_side = r;
+    }
+    if let Some(r) = rotate {
+        opts.rotate = r;
+    }
+    let result: ViewResult = view::render(&input, &opts)?;
     Ok(ViewItem {
         source: source.to_string_lossy().into_owned(),
         format: result.format,

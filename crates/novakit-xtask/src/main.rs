@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+mod acceptance;
 mod check_ipc;
 mod gates;
 mod gen_ts;
@@ -50,6 +51,19 @@ enum Commands {
     /// workspace 成员与版本三处一致
     #[command(name = "check-manifest")]
     CheckManifest,
+    /// 验收命令哈希台账（§0A.6）：生成或校验 xtask/ACCEPTANCE.sha256
+    #[command(name = "acceptance")]
+    Acceptance(AcceptanceArgs),
+}
+
+#[derive(Parser)]
+struct AcceptanceArgs {
+    /// 生成/更新台账（必须人工确认）
+    #[arg(long)]
+    seal: bool,
+    /// 校验台账（CI 与本地都跑）
+    #[arg(long)]
+    verify: bool,
 }
 
 #[derive(Parser)]
@@ -76,7 +90,7 @@ struct CheckIpcArgs {
     strict_registration: bool,
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
     let result = match cli.command {
         Commands::Ci(args) => run_ci(args.strict),
@@ -90,11 +104,26 @@ fn main() {
         Commands::CheckSkips => run_static(gates::skips::check),
         Commands::CheckDocs => run_static(gates::docs::check),
         Commands::CheckManifest => run_static(gates::manifest::check),
+        Commands::Acceptance(args) => {
+            match root() {
+                Ok(root) => {
+                    if args.seal {
+                        acceptance::seal(&root)
+                    } else if args.verify {
+                        acceptance::verify(&root)
+                    } else {
+                        Err(anyhow::anyhow!("必须指定 --seal 或 --verify"))
+                    }
+                }
+                Err(e) => Err(anyhow::anyhow!("获取仓库根目录失败: {e}")),
+            }
+        },
     };
     if let Err(err) = result {
         eprintln!("FAIL: {err:#}");
         std::process::exit(1);
     }
+    Ok(())
 }
 
 fn root() -> Result<std::path::PathBuf> {
