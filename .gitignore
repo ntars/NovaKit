@@ -18,6 +18,7 @@ Thumbs.db
 
 # Logs
 *.log
+!xtask/ACCEPTANCE.log
 logs/
 
 # Local config (if any)

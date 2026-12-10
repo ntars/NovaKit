@@ -1,0 +1,15 @@
+# NovaKit 验收命令修改登记日志（§0A.6）
+#
+# 每次改动 xtask/ACCEPTANCE.sha256 里的文件，必须在此追加一行，
+# 写明 MODIFIED 的文件路径与理由。verify 会读本文件判定「已登记」。
+#
+# 格式：<YYYY-MM-DD> <commit> MODIFIED <文件路径> -- <理由>
+
+2026-12-10 4b8e33f MODIFIED crates/novakit-xtask/src/gates/licenses.rs -- 全仓统一为单一 MIT 许可后，从 FORBIDDEN_SPDX 移除 "SPDX-License-Identifier: MIT"，否则允许的许可被误判为禁用
+2026-12-10 2298661 MODIFIED crates/novakit-xtask/src/gates/manifest.rs -- 新增系统命令模块与许可证检查机制，check-manifest 增加 workspace 成员与版本一致性校验
+2026-12-10 2b20fa4 MODIFIED crates/novakit-xtask/src/gates/mod.rs -- C0.10 最小可运行壳阶段重构门禁公共模块（collect_files / read_lines / display）
+2026-12-10 2b20fa4 MODIFIED crates/novakit-xtask/src/gates/docs.rs -- C0.10 阶段门禁实现成型，check-docs 落地 13 个数字核对
+2026-12-10 2b20fa4 MODIFIED crates/novakit-xtask/src/gates/refs.rs -- C0.10 阶段门禁实现成型，check-refs 落地 tools.json refs 可核查性检查
+2026-12-10 2b20fa4 MODIFIED crates/novakit-xtask/src/gates/size.rs -- C0.10 阶段门禁实现成型，check-size 落地文件行数与依赖预算
+2026-12-10 2b20fa4 MODIFIED crates/novakit-xtask/src/gates/skips.rs -- C0.10 阶段门禁实现成型，check-skips 落地 #[ignore]/it.skip 计数
+2026-12-10 2b20fa4 MODIFIED crates/novakit-xtask/src/gates/ui.rs -- C0.10 阶段门禁实现成型，check-ui 落地前端越权符号检查
