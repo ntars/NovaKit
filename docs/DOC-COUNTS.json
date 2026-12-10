@@ -13,7 +13,7 @@
     "deliveryChecks": 14,
     "lifecycleStages": 8,
     "threatCases": 12,
-    "licenseFiles": 4
+    "licenseFiles": 2
   },
   "derived": ["tools", "errors", "exitCodes", "licenseFiles"],
   "firstBatchDone": "0/10"

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-//! `check-licenses`：SPDX 头与目录映射一致（手册 1.5/9.3）。
+//! `check-licenses`：全仓 SPDX 头统一为 MIT（手册 1.5/9.3）。
 //!
-//! 映射：`crates/**`、`src-tauri/**`、`ui/src/**`（除 `gen/`）= Apache-2.0；
-//! `ui/src/gen/**` 是 `contracts/*.json` 的派生物，跟 contracts 走 MIT。
+//! 单一许可，不按目录分层：`crates/**`、`src-tauri/**`、`ui/src/**`（含 `gen/`
+//! 派生物）一律 `SPDX-License-Identifier: MIT`；出现任何其他标识即红。
 //!
 //! 依赖侧：npm 的 `package-lock.json` 里出现 GPL/AGPL/SSPL 即红；
 //! `cargo deny` 不在 PATH 时记 SKIP（`ci --strict` 会把它判红）。
@@ -12,8 +12,13 @@ use super::{GateReport, collect_files, display, read_lines};
 use anyhow::{Result, anyhow, bail};
 use std::path::Path;
 
-const APACHE: &str = "SPDX-License-Identifier: MIT";
 const MIT: &str = "SPDX-License-Identifier: MIT";
+/// 已废弃的标识：全仓统一 MIT 后不允许再出现，出现即红。
+const FORBIDDEN_SPDX: &[&str] = &[
+    "SPDX-License-Identifier: MIT",
+    "SPDX-License-Identifier: AGPL-3.0",
+    "SPDX-License-Identifier: GPL-3.0",
+];
 const FORBIDDEN_LICENSES: &[&str] = &["GPL-2.0", "GPL-3.0", "AGPL-3.0", "SSPL-1.0"];
 
 pub fn check(root: &Path) -> Result<GateReport> {
@@ -55,24 +60,24 @@ fn source_files(root: &Path) -> Vec<std::path::PathBuf> {
 fn check_headers(root: &Path, files: &[std::path::PathBuf]) -> Vec<String> {
     let mut bad = Vec::new();
     for file in files {
-        let expected = expected_spdx(root, file);
         let head: String = read_lines(file)
             .into_iter()
             .take(5)
             .collect::<Vec<_>>()
             .join("\n");
-        if !head.contains(expected) {
+        if !head.contains(MIT) {
             bad.push(format!(
-                "{} 缺少 `{expected}`（应在文件前 5 行）",
+                "{} 缺少 `{MIT}`（应在文件前 5 行）",
                 display(root, file)
             ));
         }
-        let wrong = if expected == APACHE { MIT } else { APACHE };
-        if head.contains(wrong) {
-            bad.push(format!(
-                "{} 的 SPDX 头与目录映射冲突（应为 `{expected}`）",
-                display(root, file)
-            ));
+        for wrong in FORBIDDEN_SPDX {
+            if head.contains(*wrong) {
+                bad.push(format!(
+                    "{} 的 SPDX 头写成 `{wrong}`，全仓统一 MIT",
+                    display(root, file)
+                ));
+            }
         }
     }
     bad
@@ -81,7 +86,7 @@ fn check_headers(root: &Path, files: &[std::path::PathBuf]) -> Vec<String> {
 /// 随包分发的第三方可执行组件必须逐项登记（手册 §6.7.5 / T-M5-01 第 ⑥ 条）。
 ///
 /// 四项硬要求：条目数固定为 2、字段齐全、许可证在白名单、许可证全文随包存在且不是空壳。
-/// 第五项：每个 bundled 组件的名称必须在 NOTICE 文件中出现（§6.7 / T-M7-00）。
+/// 第五项：每个 bundled 组件的名称必须在 THIRD-PARTY.md 中出现（§6.7 / T-M7-00）。
 fn check_bundled(root: &Path) -> Result<usize> {
     const REQUIRED: usize = 2;
     let text = std::fs::read_to_string(root.join("tool/licenses.json"))?;
@@ -97,23 +102,23 @@ fn check_bundled(root: &Path) -> Result<usize> {
             bundled.len()
         );
     }
-    // T-M7-00 第 ④ 条：检查 NOTICE 中是否登记了所有 bundled 组件
-    let notice_text = std::fs::read_to_string(root.join("NOTICE"))?;
+    // T-M7-00 第 ④ 条：检查 THIRD-PARTY.md 中是否登记了所有 bundled 组件
+    let notice_text = std::fs::read_to_string(root.join("THIRD-PARTY.md"))?;
     let mut problems = Vec::new();
     for item in bundled {
         if let Some(name) = item.get("name").and_then(|v| v.as_str()) {
-            // 匹配 NOTICE 中的组件名（支持中英文）：ffmpeg/FFmpeg、7-Zip/7z
+            // 匹配 THIRD-PARTY.md 中的组件名（支持中英文）：ffmpeg/FFmpeg、7-Zip/7z
             let notice_lower = notice_text.to_lowercase();
             let name_lower = name.to_lowercase();
-            // 检查组件名是否出现在 NOTICE 中（不区分大小写）
+            // 检查组件名是否出现在 THIRD-PARTY.md 中（不区分大小写）
             if !notice_lower.contains(&name_lower) {
-                problems.push(format!("bundled 组件 {name} 未在 NOTICE 中登记"));
+                problems.push(format!("bundled 组件 {name} 未在 THIRD-PARTY.md 中登记"));
             }
         }
     }
     if !problems.is_empty() {
         bail!(
-            "NOTICE 对账失败（T-M7-00）：\n  {}",
+            "THIRD-PARTY.md 对账失败（T-M7-00）：\n  {}",
             problems.join("\n  ")
         );
     }
@@ -208,15 +213,6 @@ fn finish_report(root: &Path, file_count: usize) -> Result<GateReport> {
         bail!("cargo deny check licenses 未通过");
     }
     Ok(report)
-}
-
-fn expected_spdx(root: &Path, file: &Path) -> &'static str {
-    let relative = file.strip_prefix(root).unwrap_or(file);
-    if relative.starts_with("ui/src/gen") {
-        MIT
-    } else {
-        APACHE
-    }
 }
 
 /// 扫 package-lock.json 的 license 字段；返回违规包名。

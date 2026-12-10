@@ -37,5 +37,5 @@
 2026-12-01T07:38Z T-M4-06 PASS sys-capture gate=green commit=<pending> tests=7+3 font=5x7-bitmap annotations=rect/arrow/text/mosaic real-screencapture=4001-tcc
 2026-12-01T07:43Z T-M4-07 PASS pdf-view gate=green commit=<pending> tests=6 pdf-rs=0.9 deps=pdf-0.9-cache parse-100p=3.68ms parse-5000p=55.4ms meta-limit=512 embedded-editor=false
 2026-12-01T07:47Z T-M4-08 PASS sys-clipboard gate=green commit=<pending> tests=21 runner=run_with_input bin=pbcopy/pbpaste limit=settings.clipboardItems persist=clipboard-history.json restart-survives=20-items
-2026-12-01T07:59Z T-M5-01 PASS bundle-external-bin gate=green commit=<pending> ffmpeg=7.1-lgpl-arm64+x86_64 7z=25.01-mac app=82.51MiB budget=120MB missing=3002 NOTICE=4-sections licenses-bundled=2
+2026-12-01T07:59Z T-M5-01 PASS bundle-external-bin gate=green commit=<pending> ffmpeg=7.1-lgpl-arm64+x86_64 7z=25.01-mac app=82.51MiB budget=120MB missing=3002 THIRD-PARTY=5-sections licenses-bundled=2
 2026-12-01T08:29Z T-M5-02 PASS media-player gate=green commit=<pending> audio=afplay video=system-player controls=pause/resume/seek/volume/stop video-unsupported=3003 tests=23

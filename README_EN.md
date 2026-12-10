@@ -9,7 +9,7 @@
 ![Status](https://img.shields.io/badge/status-M7%20ALL_CARDS_DONE-blue?style=flat-square)
 ![Rust](https://img.shields.io/badge/rust-2024%20edition-b7410e?style=flat-square&logo=rust&logoColor=white)
 ![Tauri](https://img.shields.io/badge/tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)
-[![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-blue?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
 
 A suite of offline, account-free, network-free desktop utilities: unzip, image viewing and conversion, screenshot annotation, batch renaming, duplicate finding, JSON formatting, hashing, clipboard history and startup item inspection — over thirty tools in one install.
 
@@ -22,7 +22,7 @@ A suite of offline, account-free, network-free desktop utilities: unzip, image v
 | Version | `0.1.0` (M7 / ALL_CARDS_DONE) |
 | Maintenance | Active, single maintainer |
 | Default branch | `main` |
-| Licence | Apache-2.0 (code) + MIT (docs and contracts) |
+| Licence | MIT (single licence for the whole repository, not layered by directory) |
 
 [Quick Start](#8-quick-start) · [Core Features](#4-core-characteristics) · [Layout](#11-project-layout) · [Known Issues](#15-known-issues-and-limitations) · [Roadmap](#17-roadmap) · [Licence](#19-copyright-and-licence)
 
@@ -74,7 +74,7 @@ On a new computer you end up installing ten separate apps — each with ads, an 
 | --- | --- | --- |
 | Offline-first | No accounts, cloud sync, or telemetry | Every tool works with the network off |
 | Tiered acceptance | Each tier has its own verification method | Unit test / real device / unplug component / malformed message |
-| Single MIT licence | MIT for code, docs and plugin protocol | See `LICENSE` |
+| Single clear licence | MIT across the whole repository, no directory layering | See `LICENSE` and `THIRD-PARTY.md` |
 
 **Limits**
 
@@ -113,8 +113,8 @@ The 36 tools are organised in four tiers. M1–M7 cards have landed; some capabi
 
 - **Value**: desktop tools most often drift on permissions and dependencies, so the constraints must be machine-checkable.
 - **Implementation**: `Cargo.toml` and `package.json` pin dependencies; no GPL/AGPL/SSPL; every source file carries an SPDX identifier.
-- **Difference**: licenses are layered by directory — code Apache-2.0, docs and contracts MIT.
-- **Evidence**: `LICENSE` and `THIRD-PARTY.md`; `check-licenses` will scan in later milestones.
+- **Difference**: licences are not layered by directory — all source, docs and contracts are MIT.
+- **Evidence**: `LICENSE` and `THIRD-PARTY.md`; scanned by `check-licenses`.
 
 ## 5. Design Details and Engineering Trade-offs
 
@@ -146,7 +146,7 @@ The 36 tools are organised in four tiers. M1–M7 cards have landed; some capabi
 | Storage | SQLite / `settings.json` | Local | Config and local data |
 | External (optional) | 7-Zip / ffmpeg | On demand | Archives and media transcoding |
 
-Dependency details and licenses: see [NOTICE](./NOTICE).
+Dependency details and licences: see [THIRD-PARTY.md](./THIRD-PARTY.md).
 
 ## 7. Installation and Deployment
 
@@ -316,13 +316,15 @@ Versioning follows Semantic Versioning and Keep a Changelog. `0.1.0` is the scaf
 
 ## 19. Copyright and Licence
 
-Copyright © 2026 Ntarstudio. Licensed under Apache-2.0 / MIT.
+Copyright © 2026 Ntarstudio. Licensed under the MIT License.
 
-The whole repository is MIT: code, docs, contracts and the plugin protocol alike. See [LICENSE](./LICENSE); third-party components are listed in [THIRD-PARTY.md](./THIRD-PARTY.md).
+The whole repository is under **MIT**, with no directory layering and no second licence: source (Rust / TypeScript / scripts), docs, contracts and the plugin protocol all fall under it. Full text in [LICENSE](./LICENSE).
+
+MIT grants rights to code only, not to trademarks or assets: the "NovaKit" name, icon and UI design remain all rights reserved; the bundled ffmpeg and 7-Zip stay under their own LGPL-2.1-or-later, with full texts in `licenses/`. Itemised disclosure in [THIRD-PARTY.md](./THIRD-PARTY.md).
 
 ---
 
-## 20. NOTICE Compliance
+## 20. Third-Party Components and Trademarks
 
 ### 20.1 Third-party components
 
@@ -335,13 +337,13 @@ The whole repository is MIT: code, docs, contracts and the plugin protocol alike
 
 ### 20.2 Redistribution requirements
 
-Redistributing binaries or source requires keeping `LICENSE` and `THIRD-PARTY.md`, and retaining third-party licence texts in the distribution. New dependencies must be reflected in `THIRD-PARTY.md`.
+Redistributing binaries or source requires keeping `LICENSE` (full MIT text) and `THIRD-PARTY.md`, and retaining the third-party licence texts shipped under `licenses/`. New dependencies must be reflected in `THIRD-PARTY.md`.
 
 ### 20.3 Trademarks
 
-The "NovaKit" name and icon are not licensed with the code (Apache-2.0 §6).
+The "NovaKit" name and icon are not licensed with the code: MIT grants rights to code only, trademarks and visual assets remain all rights reserved.
 
-The full statement is in [NOTICE](./NOTICE). **This chapter does not replace the NOTICE file.**
+The full statement is in [THIRD-PARTY.md](./THIRD-PARTY.md). **This chapter does not replace that file.**
 
 ---
 
@@ -353,5 +355,5 @@ The full statement is in [NOTICE](./NOTICE). **This chapter does not replace the
 - Evidence log (reproducible proof for each feature): [`docs/EVIDENCE.md`](./docs/EVIDENCE.md)
 - Run log: [`docs/RUNLOG.md`](./docs/RUNLOG.md)
 - Handoff notes: [`docs/HANDOFF.md`](./docs/HANDOFF.md)
-- Licensing: [`LICENSE`](./LICENSE) · Third-party components: [`THIRD-PARTY.md`](./THIRD-PARTY.md)
+- Licence text: [`LICENSE`](./LICENSE) · Third-party components and trademarks: [`THIRD-PARTY.md`](./THIRD-PARTY.md)
 - Chinese version: [`README.md`](./README.md)

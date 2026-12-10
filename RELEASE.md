@@ -37,9 +37,9 @@
 
 - [x] README.md 版本号同步（0.1.0）
 - [x] CHANGELOG.md 版本号同步（0.1.0）
-- [x] LICENSE 文件补全（Apache-2.0 + MIT）
-- [x] NOTICE 文件补全（含随包分发组件声明 + 参考实现声明）
-- [x] `tool/licenses.json` bundled 段与 NOTICE 对账（T-M7-00）
+- [x] LICENSE 文件补全（单一 MIT）
+- [x] THIRD-PARTY.md 补全（含随包分发组件声明 + 参考实现声明）
+- [x] `tool/licenses.json` bundled 段与 THIRD-PARTY.md 对账（T-M7-00）
 
 ### 发布流程
 

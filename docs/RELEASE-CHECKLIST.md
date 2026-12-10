@@ -53,11 +53,11 @@
   - 命令：`grep "0\.1" README.md | head -1`
 - [x] CHANGELOG.md 版本号同步（0.1.0）
   - 命令：`grep "0\.1" CHANGELOG.md | head -1`
-- [x] LICENSE 文件补全（Apache-2.0 + MIT）
-  - 路径：`LICENSE`, `THIRD-PARTY.md`
-- [x] NOTICE 文件补全（含随包分发组件声明 + 参考实现声明）
-  - 路径：`NOTICE`
-- [x] `tool/licenses.json` bundled 段与 NOTICE 对账（T-M7-00）
+- [x] LICENSE 文件补全（单一 MIT）
+  - 路径：`LICENSE`
+- [x] 第三方声明补全（含随包分发组件声明 + 参考实现声明）
+  - 路径：`THIRD-PARTY.md`
+- [x] `tool/licenses.json` bundled 段与 `THIRD-PARTY.md` 对账（T-M7-00）
   - 命令：`python3 -c "import json; d=json.load(open('tool/licenses.json')); print(f'bundled: {len(d[\"bundled\"])} items')"`
 
 ## 发布流程

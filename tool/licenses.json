@@ -1,5 +1,5 @@
 {
-  "note": "check-refs 与 check-licenses 的许可白名单。denied 段只针对仅 GPL 系的源码；含 LGPL 的双许可（如 LGPL/GPL）允许，但必须 copied=false。两份白名单的原因：allowed/denied 用于源码依赖审查（deny.toml），bundled 用于随包分发组件审计（NOTICE 对账）。两者用途不同，不可合并。",
+  "note": "check-refs 与 check-licenses 的许可白名单。denied 段只针对仅 GPL 系的源码；含 LGPL 的双许可（如 LGPL/GPL）允许，但必须 copied=false。两份白名单的原因：allowed/denied 用于源码依赖审查（deny.toml），bundled 用于随包分发组件审计（THIRD-PARTY.md 对账）。两者用途不同，不可合并。",
   "allowed": [
     "Apache-2.0",
     "MIT",

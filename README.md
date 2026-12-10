@@ -9,7 +9,7 @@
 ![Status](https://img.shields.io/badge/status-M7%20ALL_CARDS_DONE-blue?style=flat-square)
 ![Rust](https://img.shields.io/badge/rust-2024%20edition-b7410e?style=flat-square&logo=rust&logoColor=white)
 ![Tauri](https://img.shields.io/badge/tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white)
-[![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-blue?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
 
 一套离线、免登录、不联网的桌面小工具合集：解压、看图转格式、截图标注、批量改名、查找重复文件、格式化 JSON、计算哈希、剪贴板记录、查看启动项，三十多个工具装一次全有。
 
@@ -22,7 +22,7 @@
 | 当前版本 | `0.1.0`（M7 / ALL_CARDS_DONE） |
 | 维护状态 | 活跃开发，单人项目 |
 | 默认分支 | `main` |
-| 许可 | Apache-2.0（代码）+ MIT（文档与契约） |
+| 许可 | MIT（全仓单一许可，不按目录区分；商标与素材归属另见 `THIRD-PARTY.md`） |
 
 [快速开始](#八快速开始) · [核心特性](#四核心特性) · [目录结构](#十一目录结构) · [已知问题与限制](#十五已知问题与限制) · [后续路线图](#十七后续路线图) · [许可证](#十九版权与许可)
 
@@ -74,7 +74,7 @@ NovaKit 是「新电脑装好之后第一件事」的那个文件夹：解压、
 | --- | --- | --- |
 | 离线优先 | 无账号、无云同步、无遥测 | 断网后全部工具可用 |
 | 分层验收 | 四层工具各有对应验证方式 | 每层单测 / 真机 / 拔组件 / 坏消息 |
-| 许可单一清晰 | 代码、插件协议与文档统一 MIT | 见 `LICENSE` |
+| 许可单一清晰 | 全仓统一 MIT，不按目录分层 | 见 `LICENSE` 与 `THIRD-PARTY.md` |
 
 **局限**
 
@@ -113,8 +113,8 @@ NovaKit 是「新电脑装好之后第一件事」的那个文件夹：解压、
 
 - **价值**：桌面工具最容易在权限与依赖上失控，约束必须可机检。
 - **实现方式**：`Cargo.toml` 与 `package.json` 锁定依赖；不引入 GPL/AGPL/SSPL；源文件头带 SPDX 标识。
-- **差异化**：许可按目录分层——代码 Apache-2.0，文档与契约 MIT。
-- **证据**：`LICENSE`、`THIRD-PARTY.md`；后续由 `check-licenses` 扫描。
+- **差异化**：许可不按目录分层——全部源码、文档与契约统一 MIT。
+- **证据**：`LICENSE`、`THIRD-PARTY.md`；由 `check-licenses` 扫描。
 
 ## 五、设计细节与工程取舍
 
@@ -146,7 +146,7 @@ NovaKit 是「新电脑装好之后第一件事」的那个文件夹：解压、
 | 存储 | SQLite / `settings.json` | 本地 | 配置与本地数据 |
 | 外部组件（可选） | 7-Zip / ffmpeg | 按需 | 压缩与音视频转码 |
 
-第三方依赖明细与许可证见 [NOTICE](./NOTICE)。
+第三方依赖明细与许可证见 [THIRD-PARTY.md](./THIRD-PARTY.md)。
 
 ## 七、安装与部署
 
@@ -316,13 +316,15 @@ NovaKit/
 
 ## 十九、版权与许可
 
-Copyright © 2026 星玖工作室 Ntarstudio. Licensed under Apache-2.0 / MIT.
+Copyright © 2026 星玖工作室 Ntarstudio. Licensed under the MIT License.
 
-本项目全仓采用单一 MIT 许可，代码、文档、契约与插件协议统一适用，不按目录区分。全文见 [LICENSE](./LICENSE)，第三方组件见 [THIRD-PARTY.md](./THIRD-PARTY.md)。
+全仓库采用 **MIT** 许可，不按目录区分，不存在第二套许可：源码（Rust / TypeScript / 脚本）、文档、契约与插件协议统一适用，全文见 [LICENSE](./LICENSE)。
+
+MIT 只给代码权利，不给商标权与素材权：「NovaKit」名称、图标与界面设计保留所有权利；随包分发的 ffmpeg 与 7-Zip 适用各自的 LGPL-2.1-or-later，许可全文在 `licenses/`。逐项披露见 [THIRD-PARTY.md](./THIRD-PARTY.md)。
 
 ---
 
-## 二十、NOTICE 合规声明
+## 二十、第三方组件与商标声明
 
 ### 20.1 第三方组件
 
@@ -335,13 +337,13 @@ Copyright © 2026 星玖工作室 Ntarstudio. Licensed under Apache-2.0 / MIT.
 
 ### 20.2 再分发要求
 
-再分发二进制或源码时必须保留 `LICENSE` 与 `THIRD-PARTY.md`，并在分发物中保留第三方组件的许可证文本。新增依赖须同步更新 `THIRD-PARTY.md`。
+再分发二进制或源码时必须保留 `LICENSE`（MIT 全文）与 `THIRD-PARTY.md`，并在分发物中保留第三方组件的许可证全文（`licenses/` 下两份须随安装包保留）。新增依赖须同步更新 `THIRD-PARTY.md`。
 
 ### 20.3 商标
 
-「NovaKit」名称与图标不随代码授权（Apache-2.0 §6）。
+「NovaKit」名称与图标不随代码授权：MIT 只给代码权利，商标与视觉资产保留所有权利。
 
-完整声明见 [NOTICE](./NOTICE)。**本章不替代 NOTICE 文件。**
+完整声明见 [THIRD-PARTY.md](./THIRD-PARTY.md)。**本章不替代该文件。**
 
 ---
 
@@ -353,5 +355,5 @@ Copyright © 2026 星玖工作室 Ntarstudio. Licensed under Apache-2.0 / MIT.
 - 证据登记（逐条功能对应的可复现凭据）：[`docs/EVIDENCE.md`](./docs/EVIDENCE.md)
 - 运行记录：[`docs/RUNLOG.md`](./docs/RUNLOG.md)
 - 交接说明：[`docs/HANDOFF.md`](./docs/HANDOFF.md)
-- 许可：[`LICENSE`](./LICENSE) · 第三方组件：[`THIRD-PARTY.md`](./THIRD-PARTY.md)
+- 许可全文：[`LICENSE`](./LICENSE) · 第三方组件与商标：[`THIRD-PARTY.md`](./THIRD-PARTY.md)
 - English version: [`README_EN.md`](./README_EN.md)

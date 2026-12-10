@@ -21,7 +21,7 @@ pub const FFPROBE: &str = "ffprobe";
 pub const SEVENZIP: &str = "7z";
 /// 手册 §6.7.4 锁定的 ffmpeg 版本前缀。
 pub const BASELINE_FFMPEG: &str = "7.1";
-/// 实际随包的 7-Zip 版本（官方 mac 包没有 24.09，见 NOTICE）。
+/// 实际随包的 7-Zip 版本（官方 mac 包没有 24.09，见 THIRD-PARTY.md）。
 pub const BASELINE_7Z: &str = "25.01";
 /// sidecar 缺失时的用户路径：不是让用户装组件，是让用户重下安装包。
 pub const BROKEN_HINT: &str = "安装包可能损坏，请重新下载；自检：codesign -v NovaKit.app";

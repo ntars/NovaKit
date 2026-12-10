@@ -56,7 +56,7 @@
 | 路径 | 一切读写过 `SafePath` 七步链 + `SafeFs` | 手册 18.4 |
 | 子进程 | 一律过 `Runner`（超时/取消/上限/不经 shell） | 手册 688/1087 |
 | 异步 | 暂不引 tokio；Runner 为同步实现，`CancellationToken` 同形 API | C0.8 决策，接 JobQueue 时再评估 |
-| 许可 | 代码 Apache-2.0；contracts/docs/插件协议 MIT；`gen/` 派生物跟 contracts 走 MIT | 手册 1.5；`check-licenses` 强制 |
+| 许可 | MIT（全仓单一许可，不按目录区分；含 `gen/` 派生物） | 手册 1.5；`check-licenses` 强制 |
 | 门禁 | `ci` 12 条，静态 8 条 + 构建 4 条；`--strict` 下 SKIP 判红 | 手册 9.2/9.3 |
 | 打包 | 调试只出 `.app`；dmg 与签名归发布卡 | C0.10 范围控制 |
 
@@ -65,7 +65,7 @@
 1. **契约四件套**：`contracts/{tools,errors,exit-codes,ipc}.json` —— 改一条要同时改代码常量与正文（`check-docs` 会红）。
 2. **错误码**：25 条，段位 1xxx 输入 / 2xxx 权限 / 3xxx 任务 / 4xxx 存储 / 5xxx 插件 / 6xxx 平台。
 3. **退出码**：4 条，见 `contracts/exit-codes.json`。
-4. **许可**：全仓统一 MIT，见上表；文件头不必重复 SPDX 声明，以根 `LICENSE` 为准。
+4. **许可单一**：见上表；全部源文件（含 `gen/` 派生物）只许出现 MIT 头，出现其他标识即红。
 5. **命令命名**：`cmd_<域>_<动作>`；现存 18 条不合规者（`sys_picker`/`text_json`/`dev_calc` 等）在 C1.x 统一，不新增不合规名。
 6. **目录预算**：单 `.rs` ≤500 行、单函数 ≤60 行、单 `.tsx` ≤300 行；Rust 直接依赖 ≤35、TS ≤12。
 

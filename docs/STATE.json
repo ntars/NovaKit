@@ -16,7 +16,7 @@
     "pdf.view 只回分页骨架（页数/尺寸/rotate），不做页面位图渲染与文字抽取；渲染交系统 PDF 能力，符合手册「不内嵌编辑器」",
     "clipboard 只做文本历史；图片剪贴板（set_image/get_image）仍是原 crate 里的假实现，契约未要求",
     "app_data_dir 的目录创建用 std::fs::create_dir_all（SafeFs 无建目录接口），文件写入仍走 write_atomic",
-    "手册 §6.7.4 锁定 7-Zip 24.09，但官方 macOS 发行版没有 24.09（7z2409-mac.tar.xz→404）；实际随包 25.01，NOTICE 与 licenses.json 都写 25.01",
+    "手册 §6.7.4 锁定 7-Zip 24.09，但官方 macOS 发行版没有 24.09（7z2409-mac.tar.xz→404）；实际随包 25.01，THIRD-PARTY.md 与 licenses.json 都写 25.01",
     "手册 §6.7.5 的构建参数 --enable-shared=no 不是 ffmpeg configure 的合法写法（会报 Unknown option）；实际用 --disable-shared --enable-static",
     "ffmpeg x86_64 交叉编译带 --disable-x86asm（本机无 nasm），x86 侧汇编优化缺失，转码会慢一些；要补装 nasm 后重跑 scripts/fetch-binaries.sh",
     "裁决：打包后（current_exe 在 .app/Contents/MacOS/）只认 sidecar，缺了直接 3002，不回落 PATH —— 否则 Homebrew 的 ffmpeg 9.0.2 会顶替内嵌版，E-12 等于没做",
