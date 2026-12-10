@@ -1,5 +1,5 @@
 # NovaKit 验收命令哈希台账（§0A.6）
-# 生成时间: 2026-12-03 22:16:35 UTC
+# 生成时间: 2026-12-10 15:41:01 UTC
 # 格式: <relative_path> <sha256_hash>
 
 contracts/errors.json  e37c487fd35975aa363f0740c00101ab47552dabbf20e1cab8f29f2910266076
@@ -7,11 +7,11 @@ contracts/exit-codes.json  a7d8c56a77ac19fc4f13ec73badee1c86fc1d8aafe0549dbe138c
 contracts/ipc.json  506c3bd75021568f3c5f2c69d70f562d4b455f63e53817f6b9402b11a8889d3b
 contracts/settings.schema.json  ffe5703342668bd5756df9e8359095d5caeff59c09cc1e4575ccfc02ebd5d99c
 contracts/tools.json  747576007053a52145e84733c0cc3095f3e43ca696427f3b902f5326ea718a30
-crates/novakit-xtask/src/gates/docs.rs  c859701ef57d0377832eceb41ca9940e7b717c10e16944e33f3fb8474007f681
-crates/novakit-xtask/src/gates/licenses.rs  ddaf2e0fab7c8a4ff3b44020481e42d75b68b8c55da9553e59761f2d55449d34
-crates/novakit-xtask/src/gates/manifest.rs  a6b954efbfb125cad79d4a11dec293df6fdb08d23d31efb30d4b031bd5f82c03
-crates/novakit-xtask/src/gates/mod.rs  bc8b7831864799d0901a441295cbddd8410e7044403f9dddde7b03babdf8280a
-crates/novakit-xtask/src/gates/refs.rs  48284ab4df09fa93a526268257d3b4682bebdf700b27442b3107dbdfcb5c02c7
-crates/novakit-xtask/src/gates/size.rs  2fb69587d0b659db6475044fecf091e038cb53d716b6e971d5a9720e1f3adf97
-crates/novakit-xtask/src/gates/skips.rs  840ebe80581f760b0a5828a0377a94c84942ff341bc3ea09fe950bc46dd4c9e3
-crates/novakit-xtask/src/gates/ui.rs  75206f83cb28624d652a300f4eab193c8f3c67d5f3c49d8e792f4badcc57579c
+crates/novakit-xtask/src/gates/docs.rs  b8d57af48fd97623e95bc56d19e193a57fb3e1a1dfd1a80898d39417f75a85d4
+crates/novakit-xtask/src/gates/licenses.rs  9bf45f81d0cfa5cb6c5d13826273d5c111bee4e63d1f133726f6b71c1035c1d5
+crates/novakit-xtask/src/gates/manifest.rs  a64dc8693caa67def8772328eb3e7f55c86b1042a12c90602ab8c031f84f60bf
+crates/novakit-xtask/src/gates/mod.rs  df167453dddb6bf127dc433ec3633a01259c28958b55cabf2873dc851700d656
+crates/novakit-xtask/src/gates/refs.rs  3fe767e878b7d58544066143323cd3e30a6519057eadeecb2878ea6d5e113e93
+crates/novakit-xtask/src/gates/size.rs  8ba338ed3de93885b54c53f2e9a225e43000c628cc22acaaed61408b143bf23c
+crates/novakit-xtask/src/gates/skips.rs  507fad6250f8e0910174cb26ae34b980328d4faf1b2c140e0f5ae73b72f55040
+crates/novakit-xtask/src/gates/ui.rs  44e2439ad8c5d22f5e510d242aae37a4e072cb59d67d2ee83f94204668cdc3cd

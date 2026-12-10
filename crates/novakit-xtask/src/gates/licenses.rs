@@ -15,7 +15,6 @@ use std::path::Path;
 const MIT: &str = "SPDX-License-Identifier: MIT";
 /// 已废弃的标识：全仓统一 MIT 后不允许再出现，出现即红。
 const FORBIDDEN_SPDX: &[&str] = &[
-    "SPDX-License-Identifier: MIT",
     "SPDX-License-Identifier: AGPL-3.0",
     "SPDX-License-Identifier: GPL-3.0",
 ];
