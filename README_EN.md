@@ -19,7 +19,7 @@ A suite of offline, account-free, network-free desktop utilities: unzip, image v
 
 | Item | Value |
 |---|---|
-| Version | `0.1.0` (M7 / ALL_CARDS_DONE) |
+| Version | `1.0.0` (M7 / ALL_CARDS_DONE) |
 | Maintenance | Active, single maintainer |
 | Default branch | `main` |
 | Licence | MIT (single licence for the whole repository, not layered by directory) |
@@ -293,7 +293,7 @@ Not supported: mobile, web, 32-bit systems.
 
 ## 16. Changelog
 
-Versioning follows Semantic Versioning and Keep a Changelog. `0.1.0` is the scaffold version; there is no `CHANGELOG.md` yet.
+Versioning follows Semantic Versioning and Keep a Changelog. `1.0.0` is the initial release; there is no `CHANGELOG.md` yet.
 
 ## 17. Roadmap
 
@@ -301,9 +301,9 @@ Versioning follows Semantic Versioning and Keep a Changelog. `0.1.0` is the scaf
 
 | Item | Status | Target |
 | --- | --- | --- |
-| Core tools (files, images, text) | Planned | 0.1.0 |
-| System tools (clipboard, screenshot, processes) | Planned | 0.1.0 |
-| External component detection and calls | Planned | 0.1.0 |
+| Core tools (files, images, text) | Planned | 1.0.0 |
+| System tools (clipboard, screenshot, processes) | Planned | 1.0.0 |
+| External component detection and calls | Planned | 1.0.0 |
 | Process plugin protocol | After core stabilizes | TBD |
 
 ## 18. Contributing
