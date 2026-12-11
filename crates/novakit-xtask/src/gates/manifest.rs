@@ -172,23 +172,94 @@ fn check_readme_version(root: &Path, expected: &str) -> Result<Vec<String>> {
     }
 }
 
-/// 检查 CHANGELOG.md 中的版本号是否与 workspace 一致。
+/// 检查 CHANGELOG.md 顶部的版本号是否与 workspace 一致。
+///
+/// 只比**第一条**版本标题：CHANGELOG 按版本倒序，第一条就是本次发布。
+///
+/// 早先的实现遍历所有标题并要求每条都等于 workspace 版本，取号用的是
+/// `strip_prefix("## [")` + `strip_suffix(']')`——而真实标题是
+/// `## [0.1.0] - 2026-11-26`，行尾不是 `]`，于是**一条都匹配不上**，
+/// `found` 恒为 false，这道门禁从落地起一次也没红过：0.1.0 顶在 1.0.0
+/// 的仓库里照样 PASS。带日期是 Keep a Changelog 的标准写法，所以修的是
+/// 取号方式，不是要求改文档格式。
 fn check_changelog_version(root: &Path, expected: &str) -> Result<Vec<String>> {
     let changelog = std::fs::read_to_string(root.join("CHANGELOG.md"))?;
-    // 查找 "[0.1.0]" 格式的版本号
-    let mut found = false;
-    for line in changelog.lines() {
-        if let Some(ver) = line.strip_prefix("## [").and_then(|s| s.strip_suffix(']')) {
-            found = true;
-            if ver != expected {
-                return Ok(vec![format!(
-                    "CHANGELOG.md 版本号 `[{}]` 与 workspace `{expected}` 不一致", ver
-                )]);
-            }
-        }
-    }
-    if found { Ok(Vec::new()) } else {
-        // 没有版本号行不算错误（可能还没发布）
+    let Some(top) = first_version_heading(&changelog) else {
+        // 没有版本标题不算错误（可能还没发布）
+        return Ok(Vec::new());
+    };
+    if top == expected {
         Ok(Vec::new())
+    } else {
+        Ok(vec![format!(
+            "CHANGELOG.md 顶部版本 `[{top}]` 与 workspace `{expected}` 不一致"
+        )])
+    }
+}
+
+/// 取第一条 `## [x.y.z]` 标题里的版本号。
+///
+/// 认 `## [1.0.0]` 与 `## [1.0.0] - 2026-12-11` 两种写法；`## [未发布]`
+/// 这类非三段数字的标题跳过，继续往下找。
+fn first_version_heading(changelog: &str) -> Option<String> {
+    changelog.lines().find_map(|line| {
+        let rest = line.trim_start().strip_prefix("## [")?;
+        let end = rest.find(']')?;
+        let ver = &rest[..end];
+        if !is_semver(ver) {
+            return None;
+        }
+        // 标题右边只允许是空、`-` 或 `—` 起头的日期；`## [1.0.0] 见下`
+        // 这种不是版本标题，别当成版本。
+        let after = rest[end + 1..].trim_start();
+        let ok = after.is_empty() || after.starts_with('-') || after.starts_with('—');
+        ok.then(|| ver.to_string())
+    })
+}
+
+/// 三段纯数字，与全局版本规则一致：正式版不带 `v`、不带后缀。
+fn is_semver(v: &str) -> bool {
+    let parts: Vec<&str> = v.split('.').collect();
+    parts.len() == 3
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::first_version_heading;
+
+    #[test]
+    fn picks_dated_top_heading() {
+        let text = "# 变更日志\n\n## [1.0.0] - 2026-12-11\n\n## [0.1.0] - 2026-11-26\n";
+        assert_eq!(first_version_heading(text).as_deref(), Some("1.0.0"));
+    }
+
+    #[test]
+    fn picks_bare_heading() {
+        assert_eq!(
+            first_version_heading("## [1.2.3]\n"),
+            Some("1.2.3".to_string())
+        );
+    }
+
+    #[test]
+    fn skips_unreleased_heading() {
+        let text = "## [未发布]\n\n## [1.0.0] - 2026-12-11\n";
+        assert_eq!(first_version_heading(text).as_deref(), Some("1.0.0"));
+    }
+
+    #[test]
+    fn rejects_prefix_suffixed_version() {
+        // 预发布后缀不是正式版本号，按全局规则不认。
+        assert_eq!(first_version_heading("## [1.0.0-rc.1] - 2026-12-11\n"), None);
+        assert_eq!(first_version_heading("## [v1.0.0] - 2026-12-11\n"), None);
+    }
+
+    #[test]
+    fn ignores_non_version_bracket_heading() {
+        let text = "## [1.0.0] 见下方说明\n\n## [1.0.0] - 2026-12-11\n";
+        assert_eq!(first_version_heading(text).as_deref(), Some("1.0.0"));
     }
 }
